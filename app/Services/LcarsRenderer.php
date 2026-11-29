@@ -12,11 +12,15 @@ use App\Exceptions\LcarsTemplateException;
 class LcarsRenderer
 {
     /**
-     * Render the template. The content and script must be safe HTML.
+     * Render the template. The content and script must be safe HTML. The
+     * navigation gives buttons like "nav-1" a label and a target; templates
+     * without such a button stay unchanged.
+     *
+     * @param  array<string, array{label: string, url: string}>  $navigation
      *
      * @throws LcarsTemplateException
      */
-    public function render(LcarsTheme $theme, string $title, string $content, string $script): string
+    public function render(LcarsTheme $theme, string $title, string $content, string $script, array $navigation = []): string
     {
         $fileName = $theme->fileName();
         $path = public_path('LCARS/'.$fileName);
@@ -37,7 +41,28 @@ class LcarsRenderer
         $html = $this->replace('~<title>.*?</title>~is', '<meta charset="utf-8"><title>'.e($title).'</title>', $html, $fileName);
         $html = $this->replace('~</body>~i', $script.'</body>', $html, $fileName);
 
+        foreach ($navigation as $buttonClass => $button) {
+            $html = $this->replaceNavButton($html, $buttonClass, $button['label'], $button['url']);
+        }
+
         return $this->replace('~<main\b[^>]*>.*?</main>~is', '<main style="overflow-wrap: anywhere">'.$content.'</main>', $html, $fileName);
+    }
+
+    /**
+     * Give the first button with the class a new label and target. It keeps its
+     * classes, so the colors and animations of the design stay the same.
+     */
+    private function replaceNavButton(string $html, string $buttonClass, string $label, string $url): string
+    {
+        $pattern = '~<button\b[^>]*\bclass="('.preg_quote($buttonClass, '~').'(?:\s[^"]*)?)"[^>]*>.*?</button>~is';
+        $target = e(json_encode($url, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+
+        return preg_replace_callback(
+            $pattern,
+            fn (array $matches): string => "<button onclick=\"playSoundAndRedirect('audio2', {$target})\" class=\"{$matches[1]}\">".e($label).'</button>',
+            $html,
+            1,
+        ) ?? $html;
     }
 
     /**

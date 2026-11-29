@@ -13,6 +13,8 @@ beforeEach(function () {
     File::put($this->publicPath.'/LCARS/classic.html', <<<'HTML'
         <html><head><title>Classic</title><link href="assets/classic.css"></head><body>
         <button onclick="playSoundAndRedirect('audio2', '')">LCARS</button>
+        <nav><button onclick="playSoundAndRedirect('audio2', '')" class="nav-1 animation-on">01-57585</button>
+        <button onclick="playSoundAndRedirect('audio2', '')" class="nav-2">02-394</button></nav>
         <main><h1>Hello</h1></main>
         <footer>Content &copy; 2026 *replace this text* <br> LCARS Inspired Website Template</footer>
         <script src="assets/lcars.js"></script></body></html>
@@ -171,4 +173,15 @@ test('the image is placed at its tag', function () {
         ->assertOk()
         ->assertSeeInOrder(['<p>Before</p>', 'src="'.$url.'" alt="A &quot;quoted&quot; title"', '<p>After</p>'], false)
         ->assertDontSee('[image]');
+});
+
+test('the first navigation button opens the briefing', function () {
+    $user = User::factory()->create();
+    $url = route('padd.show', $user->padd_token, absolute: false);
+
+    $this->get(route('padd.show', $user->padd_token))
+        ->assertOk()
+        ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url}&quot;)\" class=\"nav-1 animation-on\">Briefing</button>", false)
+        ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', '')\" class=\"nav-2\">02-394</button>", false)
+        ->assertDontSee('01-57585');
 });

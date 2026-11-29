@@ -179,6 +179,11 @@ const sections = [
                     If no handout is shown, the PADD displays "Standby". Changes
                     to the shown handout appear automatically as well.
                 </p>
+                <p>
+                    The "Briefing" button at the top of the PADD always leads
+                    back to the shown handout. The Picard design has no such
+                    button.
+                </p>
             </section>
 
             <section id="starships">

@@ -40,6 +40,7 @@ class PaddController extends Controller
                     'versionUrl' => route('padd.version', $user->padd_token, absolute: false),
                     'version' => $this->versionOf($handout, $theme),
                 ])->render(),
+                ['nav-1' => ['label' => 'Briefing', 'url' => route('padd.show', $user->padd_token, absolute: false)]],
             );
         } catch (LcarsTemplateException $exception) {
             report($exception);
