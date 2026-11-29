@@ -15,58 +15,74 @@ class HandoutFormatter
      */
     public function toHtml(string $body, ?string $image = null): string
     {
-        $body = (string) preg_replace('/\[image\]/i', "\n[image]\n", $body);
+        $body = str_ireplace('[image]', "\n[image]\n", $body);
+        $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $body));
+
         $blocks = [];
         $paragraph = [];
         $items = [];
 
-        $flushParagraph = function () use (&$blocks, &$paragraph): void {
-            if ($paragraph !== []) {
-                $blocks[] = '<p>'.implode("<br />\n", $paragraph).'</p>';
-                $paragraph = [];
-            }
-        };
-
-        $flushList = function () use (&$blocks, &$items): void {
-            if ($items !== []) {
-                $blocks[] = "<ul class=\"lcars-list\">\n".implode("\n", $items)."\n</ul>";
-                $items = [];
-            }
-        };
-
-        foreach (preg_split('/\r\n|\r|\n/', $body) as $line) {
+        foreach ($lines as $line) {
             $line = trim($line);
 
             if ($line === '') {
-                $flushParagraph();
+                $this->closeParagraph($blocks, $paragraph);
             } elseif ($line === '[image]') {
-                $flushParagraph();
-                $flushList();
+                $this->closeParagraph($blocks, $paragraph);
+                $this->closeList($blocks, $items);
 
                 if ($image !== null) {
                     $blocks[] = trim($image);
                     $image = null;
                 }
             } elseif (preg_match('/^-{4,}$/', $line) === 1) {
-                $flushParagraph();
-                $flushList();
+                $this->closeParagraph($blocks, $paragraph);
+                $this->closeList($blocks, $items);
                 $blocks[] = '<hr class="lcars-bar">';
             } elseif (preg_match('/^-\s+(.+)$/', $line, $matches) === 1) {
-                $flushParagraph();
+                $this->closeParagraph($blocks, $paragraph);
                 $items[] = '<li>'.e($matches[1]).'</li>';
             } else {
-                $flushList();
+                $this->closeList($blocks, $items);
                 $paragraph[] = e($line);
             }
         }
 
-        $flushParagraph();
-        $flushList();
+        $this->closeParagraph($blocks, $paragraph);
+        $this->closeList($blocks, $items);
 
         if ($image !== null) {
             $blocks[] = trim($image);
         }
 
         return implode("\n", $blocks);
+    }
+
+    /**
+     * Add the collected lines as a paragraph and start a new one.
+     *
+     * @param  list<string>  $blocks
+     * @param  list<string>  $paragraph
+     */
+    private function closeParagraph(array &$blocks, array &$paragraph): void
+    {
+        if ($paragraph !== []) {
+            $blocks[] = '<p>'.implode("<br />\n", $paragraph).'</p>';
+            $paragraph = [];
+        }
+    }
+
+    /**
+     * Add the collected items as a list and start a new one.
+     *
+     * @param  list<string>  $blocks
+     * @param  list<string>  $items
+     */
+    private function closeList(array &$blocks, array &$items): void
+    {
+        if ($items !== []) {
+            $blocks[] = "<ul class=\"lcars-list\">\n".implode("\n", $items)."\n</ul>";
+            $items = [];
+        }
     }
 }

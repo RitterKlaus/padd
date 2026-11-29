@@ -28,7 +28,7 @@ class Setting extends Model
      */
     public static function registrationEnabled(): bool
     {
-        return self::find(self::REGISTRATION_ENABLED)?->value ?? true;
+        return self::find(self::REGISTRATION_ENABLED)->value ?? true;
     }
 
     /**
