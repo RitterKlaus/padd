@@ -47,7 +47,7 @@ const blocks: { title: string; fields: StatField[] }[] = [
     {
         title: 'Structure',
         fields: [
-            { name: 'scale', label: 'Scale', min: 1, max: 10 },
+            { name: 'scale', label: 'Scale', min: 1, max: 20 },
             { name: 'power', label: 'Power', min: 0, max: 50 },
             { name: 'shields', label: 'Shields', min: 0, max: 30 },
         ],

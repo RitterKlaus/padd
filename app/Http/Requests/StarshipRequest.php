@@ -20,7 +20,7 @@ class StarshipRequest extends FormRequest
             'space_frame' => ['required', 'string', 'max:255'],
             ...array_fill_keys(Starship::SYSTEMS, ['required', 'integer', 'min:0', 'max:20']),
             ...array_fill_keys(Starship::DEPARTMENTS, ['required', 'integer', 'min:0', 'max:10']),
-            'scale' => ['required', 'integer', 'min:1', 'max:10'],
+            'scale' => ['required', 'integer', 'min:1', 'max:20'],
             'power' => ['required', 'integer', 'min:0', 'max:50'],
             'shields' => ['required', 'integer', 'min:0', 'max:30'],
         ];

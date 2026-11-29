@@ -214,7 +214,7 @@ const sections = [
                 </ul>
                 <p>
                     Systems are whole numbers from 0 to 20, departments from 0
-                    to 10. Scale is a whole number from 1 to 10, power from 0 to
+                    to 10. Scale is a whole number from 1 to 20, power from 0 to
                     50 and shields from 0 to 30.
                 </p>
                 <p>

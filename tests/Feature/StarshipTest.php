@@ -67,12 +67,12 @@ test('users can edit their own starship', function () {
             ->component('starships/Edit')
             ->where('starship', $starship->only(Starship::STATS)));
 
-    $this->put(route('starships.update', $starship), starshipData(['scale' => 10, 'power' => 0, 'shields' => 0]))
+    $this->put(route('starships.update', $starship), starshipData(['scale' => 20, 'power' => 0, 'shields' => 0]))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('starships.index'));
 
     expect($starship->refresh()->only(array_keys(starshipData())))
-        ->toBe(starshipData(['scale' => 10, 'power' => 0, 'shields' => 0]));
+        ->toBe(starshipData(['scale' => 20, 'power' => 0, 'shields' => 0]));
 });
 
 test('users can delete their own starship', function () {
@@ -123,7 +123,7 @@ test('invalid starships are rejected', function (array $override, string $field,
     'negative department' => [['command' => -1], 'command', 'The command field must be at least 0.'],
     'department too large' => [['medicine' => 11], 'medicine', 'The medicine field must not be greater than 10.'],
     'scale too small' => [['scale' => 0], 'scale', 'The scale field must be at least 1.'],
-    'scale too large' => [['scale' => 11], 'scale', 'The scale field must not be greater than 10.'],
+    'scale too large' => [['scale' => 21], 'scale', 'The scale field must not be greater than 20.'],
     'negative power' => [['power' => -1], 'power', 'The power field must be at least 0.'],
     'power too large' => [['power' => 51], 'power', 'The power field must not be greater than 50.'],
     'negative shields' => [['shields' => -1], 'shields', 'The shields field must be at least 0.'],
