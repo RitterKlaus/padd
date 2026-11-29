@@ -96,7 +96,7 @@ const sections = [
                 <h2 class="text-lg font-semibold">Handouts</h2>
                 <p>
                     Open <Link :href="handouts()">Handouts</Link> in the menu to
-                    see all your handouts, newest first. Other users, including
+                    see all your handouts, newest last. Other users, including
                     the administrator, including the administrator, cannot see
                     them in the app. The handout shown on the PADD is visible to
                     everyone who knows your PADD link.

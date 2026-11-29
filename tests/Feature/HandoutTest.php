@@ -9,15 +9,20 @@ test('guests are redirected to the login page', function () {
     $this->get(route('handouts.index'))->assertRedirect(route('login'));
 });
 
-test('users only see their own handouts', function () {
-    $handout = Handout::factory()->create();
+test('users only see their own handouts with the newest last', function () {
+    $first = Handout::factory()->create();
     Handout::factory()->create();
+    $second = Handout::factory()->for($first->user)->create();
+    $first->update(['title' => 'Edited later']);
 
-    $this->actingAs($handout->user)
+    $this->actingAs($first->user)
         ->get(route('handouts.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('handouts/Index')
-            ->where('handouts', [['id' => $handout->id, 'title' => $handout->title, 'is_active' => false]]));
+            ->where('handouts', [
+                ['id' => $first->id, 'title' => 'Edited later', 'is_active' => false],
+                ['id' => $second->id, 'title' => $second->title, 'is_active' => false],
+            ]));
 });
 
 test('users can open the form for a new handout', function () {
