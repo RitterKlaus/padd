@@ -2,6 +2,18 @@ export type Starship = {
     id: number;
     name: string;
     space_frame: string;
+    engines: number;
+    computers: number;
+    weapons: number;
+    structure: number;
+    sensors: number;
+    communications: number;
+    command: number;
+    security: number;
+    science: number;
+    conn: number;
+    engineering: number;
+    medicine: number;
     scale: number;
     power: number;
     shields: number;

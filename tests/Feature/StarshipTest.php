@@ -10,7 +10,14 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 function starshipData(array $override = []): array
 {
-    return ['name' => 'U.S.S. Enterprise', 'space_frame' => 'Constitution', 'scale' => 4, 'power' => 7, 'shields' => 9, ...$override];
+    return [
+        'name' => 'U.S.S. Enterprise',
+        'space_frame' => 'Constitution',
+        'engines' => 9, 'computers' => 8, 'weapons' => 9, 'structure' => 8, 'sensors' => 9, 'communications' => 8,
+        'command' => 3, 'security' => 2, 'science' => 3, 'conn' => 2, 'engineering' => 3, 'medicine' => 2,
+        'scale' => 4, 'power' => 7, 'shields' => 9,
+        ...$override,
+    ];
 }
 
 test('guests are redirected to the login page', function () {
@@ -40,12 +47,12 @@ test('users can create a starship', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('starships.store'), starshipData(['scale' => '1', 'power' => '50', 'shields' => '30']))
+        ->post(route('starships.store'), starshipData(['engines' => '0', 'communications' => '20', 'command' => '0', 'medicine' => '10', 'scale' => '1', 'power' => '50', 'shields' => '30']))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('starships.index'));
 
-    expect($user->starships()->sole()->only(['name', 'space_frame', 'scale', 'power', 'shields']))
-        ->toBe(starshipData(['scale' => 1, 'power' => 50, 'shields' => 30]));
+    expect($user->starships()->sole()->only(array_keys(starshipData())))
+        ->toBe(starshipData(['engines' => 0, 'communications' => 20, 'command' => 0, 'medicine' => 10, 'scale' => 1, 'power' => 50, 'shields' => 30]));
 });
 
 test('users can edit their own starship', function () {
@@ -61,7 +68,7 @@ test('users can edit their own starship', function () {
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('starships.index'));
 
-    expect($starship->refresh()->only(['name', 'space_frame', 'scale', 'power', 'shields']))
+    expect($starship->refresh()->only(array_keys(starshipData())))
         ->toBe(starshipData(['scale' => 10, 'power' => 0, 'shields' => 0]));
 });
 
@@ -84,7 +91,7 @@ test('other users, including the admin, cannot access a starship', function (int
     $this->put(route('starships.update', $starship), starshipData())->assertNotFound();
     $this->delete(route('starships.destroy', $starship))->assertNotFound();
 
-    $this->assertDatabaseHas('starships', $starship->only(['id', 'user_id', 'name', 'space_frame', 'scale', 'power', 'shields']));
+    $this->assertDatabaseHas('starships', $starship->only(['id', 'user_id', ...array_keys(starshipData())]));
 })->with([2, User::ADMIN_ID]);
 
 test('invalid starships are rejected', function (array $override, string $field, string $message) {
@@ -106,6 +113,12 @@ test('invalid starships are rejected', function (array $override, string $field,
     'long space frame' => [['space_frame' => str_repeat('a', 256)], 'space_frame', 'The space frame field must not be greater than 255 characters.'],
     'missing scale' => [['scale' => ''], 'scale', 'The scale field is required.'],
     'decimal power' => [['power' => '1.5'], 'power', 'The power field must be an integer.'],
+    'missing system' => [['sensors' => ''], 'sensors', 'The sensors field is required.'],
+    'negative system' => [['engines' => -1], 'engines', 'The engines field must be at least 0.'],
+    'system too large' => [['communications' => 21], 'communications', 'The communications field must not be greater than 20.'],
+    'missing department' => [['conn' => ''], 'conn', 'The conn field is required.'],
+    'negative department' => [['command' => -1], 'command', 'The command field must be at least 0.'],
+    'department too large' => [['medicine' => 11], 'medicine', 'The medicine field must not be greater than 10.'],
     'scale too small' => [['scale' => 0], 'scale', 'The scale field must be at least 1.'],
     'scale too large' => [['scale' => 11], 'scale', 'The scale field must not be greater than 10.'],
     'negative power' => [['power' => -1], 'power', 'The power field must be at least 0.'],

@@ -9,11 +9,50 @@ defineProps<{
     errors: Partial<Record<string, string>>;
 }>();
 
-const stats = [
-    { name: 'scale', label: 'Scale', min: 1, max: 10 },
-    { name: 'power', label: 'Power', min: 0, max: 50 },
-    { name: 'shields', label: 'Shields', min: 0, max: 30 },
-] as const;
+type StatField = {
+    name: keyof Starship & string;
+    label: string;
+    min: number;
+    max: number;
+};
+
+const blocks: { title: string; fields: StatField[] }[] = [
+    {
+        title: 'Systems',
+        fields: [
+            { name: 'engines', label: 'Engines', min: 0, max: 20 },
+            { name: 'computers', label: 'Computers', min: 0, max: 20 },
+            { name: 'weapons', label: 'Weapons', min: 0, max: 20 },
+            { name: 'structure', label: 'Structure', min: 0, max: 20 },
+            { name: 'sensors', label: 'Sensors', min: 0, max: 20 },
+            {
+                name: 'communications',
+                label: 'Communications',
+                min: 0,
+                max: 20,
+            },
+        ],
+    },
+    {
+        title: 'Departments',
+        fields: [
+            { name: 'command', label: 'Command', min: 0, max: 10 },
+            { name: 'security', label: 'Security', min: 0, max: 10 },
+            { name: 'science', label: 'Science', min: 0, max: 10 },
+            { name: 'conn', label: 'Conn', min: 0, max: 10 },
+            { name: 'engineering', label: 'Engineering', min: 0, max: 10 },
+            { name: 'medicine', label: 'Medicine', min: 0, max: 10 },
+        ],
+    },
+    {
+        title: 'Structure',
+        fields: [
+            { name: 'scale', label: 'Scale', min: 1, max: 10 },
+            { name: 'power', label: 'Power', min: 0, max: 50 },
+            { name: 'shields', label: 'Shields', min: 0, max: 30 },
+        ],
+    },
+];
 </script>
 
 <template>
@@ -42,8 +81,19 @@ const stats = [
             <InputError :message="errors.space_frame" />
         </div>
 
-        <div class="grid gap-6 sm:grid-cols-3">
-            <div v-for="stat in stats" :key="stat.name" class="grid gap-2">
+        <fieldset
+            v-for="block in blocks"
+            :key="block.title"
+            class="grid gap-6 sm:grid-cols-3"
+        >
+            <legend class="mb-4 text-base font-medium">
+                {{ block.title }}
+            </legend>
+            <div
+                v-for="stat in block.fields"
+                :key="stat.name"
+                class="grid gap-2"
+            >
                 <Label :for="stat.name">{{ stat.label }}</Label>
                 <Input
                     :id="stat.name"
@@ -58,6 +108,6 @@ const stats = [
                 />
                 <InputError :message="errors[stat.name]" />
             </div>
-        </div>
+        </fieldset>
     </div>
 </template>

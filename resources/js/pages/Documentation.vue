@@ -191,7 +191,8 @@ const sections = [
                 <ul>
                     <li>
                         Select "New starship" and enter the name, the space
-                        frame, the scale, the power and the shields.
+                        frame, the systems, the departments, the scale, the
+                        power and the shields.
                     </li>
                     <li>
                         Select the name or the pencil icon to change a starship.
@@ -201,8 +202,9 @@ const sections = [
                     </li>
                 </ul>
                 <p>
-                    Scale is a whole number from 1 to 10, power from 0 to 50 and
-                    shields from 0 to 30.
+                    Systems are whole numbers from 0 to 20, departments from 0
+                    to 10. Scale is a whole number from 1 to 10, power from 0 to
+                    50 and shields from 0 to 30.
                 </p>
             </section>
 
