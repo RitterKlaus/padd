@@ -6,6 +6,7 @@ import { edit as appearance } from '@/routes/appearance';
 import { index as handouts } from '@/routes/handouts';
 import { edit as profile } from '@/routes/profile';
 import { edit as security } from '@/routes/security';
+import { index as starships } from '@/routes/starships';
 
 defineOptions({
     layout: {
@@ -26,6 +27,7 @@ const sections = [
     { id: 'account', title: 'Your account' },
     { id: 'handouts', title: 'Handouts' },
     { id: 'padd', title: 'PADD' },
+    { id: 'starships', title: 'Starships' },
     { id: 'settings', title: 'Settings' },
     { id: 'troubleshooting', title: 'Troubleshooting' },
 ];
@@ -179,6 +181,28 @@ const sections = [
                 </p>
             </section>
 
+            <section id="starships">
+                <h2 class="text-lg font-semibold">Starships</h2>
+                <p>
+                    Open <Link :href="starships()">Starships</Link> in the menu
+                    to keep the stats of your starships at hand. Like your
+                    handouts, only you can see them.
+                </p>
+                <ul>
+                    <li>
+                        Select "New starship" and enter the name, the space
+                        frame, the scale, the power and the shields.
+                    </li>
+                    <li>
+                        Select the name or the pencil icon to change a starship.
+                    </li>
+                    <li>
+                        Select the trash icon and confirm to delete a starship.
+                    </li>
+                </ul>
+                <p>Scale, power and shields are whole numbers from 0 to 999.</p>
+            </section>
+
             <section id="settings">
                 <h2 class="text-lg font-semibold">Settings</h2>
                 <p>Open the menu with your name and select "Settings".</p>
@@ -199,7 +223,7 @@ const sections = [
                 </ul>
                 <p>
                     You can also delete your account on the profile page. This
-                    permanently deletes all your handouts as well.
+                    permanently deletes all your handouts and starships as well.
                 </p>
             </section>
 

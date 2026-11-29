@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     Menu,
     Search,
+    Rocket,
     Settings,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -46,6 +47,7 @@ import { isExternalUrl, toUrl } from '@/lib/utils';
 import { dashboard, documentation } from '@/routes';
 import { edit as administration } from '@/routes/administration';
 import { index as handouts } from '@/routes/handouts';
+import { index as starships } from '@/routes/starships';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
@@ -73,6 +75,11 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Handouts',
         href: handouts(),
         icon: FileText,
+    },
+    {
+        title: 'Starships',
+        href: starships(),
+        icon: Rocket,
     },
     ...(page.props.auth.isAdmin
         ? [

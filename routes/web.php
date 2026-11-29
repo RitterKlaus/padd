@@ -6,6 +6,7 @@ use App\Http\Controllers\HandoutActivationController;
 use App\Http\Controllers\HandoutController;
 use App\Http\Controllers\HandoutImageController;
 use App\Http\Controllers\PaddController;
+use App\Http\Controllers\StarshipController;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -25,6 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('documentation', 'Documentation')->name('documentation');
 
     Route::resource('handouts', HandoutController::class)->except('show');
+    Route::resource('starships', StarshipController::class)->except('show');
     Route::get('handouts/{handout}/image', HandoutImageController::class)->name('handouts.image');
     Route::put('handouts/{handout}/activation', [HandoutActivationController::class, 'update'])->name('handouts.activation.update');
     Route::delete('handouts/{handout}/activation', [HandoutActivationController::class, 'destroy'])->name('handouts.activation.destroy');

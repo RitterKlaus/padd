@@ -5,6 +5,7 @@ import {
     FileText,
     FolderGit2,
     LayoutGrid,
+    Rocket,
     Settings,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -24,6 +25,7 @@ import {
 import { dashboard, documentation } from '@/routes';
 import { edit as administration } from '@/routes/administration';
 import { index as handouts } from '@/routes/handouts';
+import { index as starships } from '@/routes/starships';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -38,6 +40,11 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Handouts',
         href: handouts(),
         icon: FileText,
+    },
+    {
+        title: 'Starships',
+        href: starships(),
+        icon: Rocket,
     },
     ...(page.props.auth.isAdmin
         ? [
