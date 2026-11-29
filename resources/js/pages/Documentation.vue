@@ -198,8 +198,8 @@ const sections = [
                 <ul>
                     <li>
                         Select "New starship" and enter the name, the space
-                        frame, the systems, the departments, the scale, the
-                        power and the shields.
+                        frame, the systems, the departments, the power, the
+                        scale, the shields and the resistance.
                     </li>
                     <li>
                         Select the name or the pencil icon to change a starship.
@@ -215,7 +215,7 @@ const sections = [
                 <p>
                     Systems are whole numbers from 0 to 20, departments from 0
                     to 10. Scale is a whole number from 1 to 20, power from 0 to
-                    50 and shields from 0 to 30.
+                    50, shields from 0 to 30 and resistance from 0 to 20.
                 </p>
                 <p>
                     On the PADD, the colors of the systems and departments show

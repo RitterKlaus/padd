@@ -15,7 +15,7 @@ test('new starships are not listed on the PADD', function () {
         'name' => 'U.S.S. Enterprise', 'space_frame' => 'Constitution',
         'engines' => 9, 'computers' => 8, 'weapons' => 9, 'structure' => 8, 'sensors' => 9, 'communications' => 8,
         'command' => 3, 'security' => 2, 'science' => 3, 'conn' => 2, 'engineering' => 3, 'medicine' => 2,
-        'scale' => 4, 'power' => 7, 'shields' => 9,
+        'scale' => 4, 'power' => 7, 'shields' => 9, 'resistance' => 3,
     ]);
 
     expect($user->starships()->sole()->is_visible)->toBeFalse();

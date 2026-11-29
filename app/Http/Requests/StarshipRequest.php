@@ -23,6 +23,7 @@ class StarshipRequest extends FormRequest
             'scale' => ['required', 'integer', 'min:1', 'max:20'],
             'power' => ['required', 'integer', 'min:0', 'max:50'],
             'shields' => ['required', 'integer', 'min:0', 'max:30'],
+            'resistance' => ['required', 'integer', 'min:0', 'max:20'],
         ];
     }
 }

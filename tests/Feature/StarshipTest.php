@@ -15,7 +15,7 @@ function starshipData(array $override = []): array
         'space_frame' => 'Constitution',
         'engines' => 9, 'computers' => 8, 'weapons' => 9, 'structure' => 8, 'sensors' => 9, 'communications' => 8,
         'command' => 3, 'security' => 2, 'science' => 3, 'conn' => 2, 'engineering' => 3, 'medicine' => 2,
-        'scale' => 4, 'power' => 7, 'shields' => 9,
+        'scale' => 4, 'power' => 7, 'shields' => 9, 'resistance' => 3,
         ...$override,
     ];
 }
@@ -50,12 +50,12 @@ test('users can create a starship', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('starships.store'), starshipData(['engines' => '0', 'communications' => '20', 'command' => '0', 'medicine' => '10', 'scale' => '1', 'power' => '50', 'shields' => '30']))
+        ->post(route('starships.store'), starshipData(['engines' => '0', 'communications' => '20', 'command' => '0', 'medicine' => '10', 'scale' => '1', 'power' => '50', 'shields' => '30', 'resistance' => '0']))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('starships.index'));
 
     expect($user->starships()->sole()->only(array_keys(starshipData())))
-        ->toBe(starshipData(['engines' => 0, 'communications' => 20, 'command' => 0, 'medicine' => 10, 'scale' => 1, 'power' => 50, 'shields' => 30]));
+        ->toBe(starshipData(['engines' => 0, 'communications' => 20, 'command' => 0, 'medicine' => 10, 'scale' => 1, 'power' => 50, 'shields' => 30, 'resistance' => 0]));
 });
 
 test('users can edit their own starship', function () {
@@ -67,12 +67,12 @@ test('users can edit their own starship', function () {
             ->component('starships/Edit')
             ->where('starship', $starship->only(Starship::STATS)));
 
-    $this->put(route('starships.update', $starship), starshipData(['scale' => 20, 'power' => 0, 'shields' => 0]))
+    $this->put(route('starships.update', $starship), starshipData(['scale' => 20, 'power' => 0, 'shields' => 0, 'resistance' => 20]))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('starships.index'));
 
     expect($starship->refresh()->only(array_keys(starshipData())))
-        ->toBe(starshipData(['scale' => 20, 'power' => 0, 'shields' => 0]));
+        ->toBe(starshipData(['scale' => 20, 'power' => 0, 'shields' => 0, 'resistance' => 20]));
 });
 
 test('users can delete their own starship', function () {
@@ -128,6 +128,9 @@ test('invalid starships are rejected', function (array $override, string $field,
     'power too large' => [['power' => 51], 'power', 'The power field must not be greater than 50.'],
     'negative shields' => [['shields' => -1], 'shields', 'The shields field must be at least 0.'],
     'shields too large' => [['shields' => 31], 'shields', 'The shields field must not be greater than 30.'],
+    'missing resistance' => [['resistance' => ''], 'resistance', 'The resistance field is required.'],
+    'negative resistance' => [['resistance' => -1], 'resistance', 'The resistance field must be at least 0.'],
+    'resistance too large' => [['resistance' => 21], 'resistance', 'The resistance field must not be greater than 20.'],
 ]);
 
 test('starships are deleted together with their user', function () {

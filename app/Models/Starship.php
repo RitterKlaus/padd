@@ -30,11 +30,12 @@ use Illuminate\Support\Carbon;
  * @property int $scale
  * @property int $power
  * @property int $shields
+ * @property int $resistance
  * @property bool $is_visible
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'space_frame', ...self::SYSTEMS, ...self::DEPARTMENTS, 'scale', 'power', 'shields'])]
+#[Fillable(['name', 'space_frame', ...self::SYSTEMS, ...self::DEPARTMENTS, 'scale', 'power', 'shields', 'resistance'])]
 class Starship extends Model
 {
     /** @use HasFactory<StarshipFactory> */
@@ -59,7 +60,7 @@ class Starship extends Model
      *
      * @var list<string>
      */
-    public const STATS = ['id', 'name', 'space_frame', ...self::SYSTEMS, ...self::DEPARTMENTS, 'scale', 'power', 'shields'];
+    public const STATS = ['id', 'name', 'space_frame', ...self::SYSTEMS, ...self::DEPARTMENTS, 'scale', 'power', 'shields', 'resistance'];
 
     /**
      * Get the level of a system or department value for its color on the PADD.
@@ -109,6 +110,7 @@ class Starship extends Model
             'scale' => 'integer',
             'power' => 'integer',
             'shields' => 'integer',
+            'resistance' => 'integer',
             'is_visible' => 'boolean',
         ];
     }

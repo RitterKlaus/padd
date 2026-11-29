@@ -27,6 +27,7 @@ class StarshipFactory extends Factory
             'scale' => fake()->numberBetween(3, 6),
             'power' => fake()->numberBetween(5, 12),
             'shields' => fake()->numberBetween(8, 15),
+            'resistance' => fake()->numberBetween(2, 6),
         ];
     }
 }

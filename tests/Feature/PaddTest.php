@@ -220,7 +220,7 @@ test('the details of a starship are shown as buttons', function () {
     $starship = Starship::factory()->create([
         'name' => 'U.S.S. Enterprise', 'space_frame' => 'Constitution',
         'engines' => 10, 'communications' => 7, 'command' => 3, 'medicine' => 0,
-        'scale' => 4, 'power' => 12, 'shields' => 9, 'is_visible' => true,
+        'scale' => 4, 'power' => 12, 'shields' => 9, 'resistance' => 5, 'is_visible' => true,
     ]);
 
     $this->get(route('padd.starship', ['user' => $starship->user->padd_token, 'starship' => $starship]))
@@ -230,7 +230,7 @@ test('the details of a starship are shown as buttons', function () {
             '<p>Space frame: Constitution</p>',
             "<div class=\"lcars-text-bar\">\n<h4>Systems</h4>\n</div>", '<button type="button" class="stat-high">Engines 10</button>', '>Weapons ', 'flex-basis: 100%', '>Structure ', '<button type="button" class="stat-medium">Communications 7</button>',
             "<div class=\"lcars-text-bar\">\n<h4>Departments</h4>\n</div>", '<button type="button" class="stat-medium">Command 3</button>', 'flex-basis: 100%', '<button type="button" class="stat-low">Medicine 0</button>',
-            "<div class=\"lcars-text-bar\">\n<h4>Structure</h4>\n</div>", '<button type="button">Scale 4</button>', '<button type="button">Power 12</button>', '<button type="button">Shields 9</button>',
+            "<div class=\"lcars-text-bar\">\n<h4>Structure</h4>\n</div>", '<button type="button">Power 12</button>', '<button type="button">Scale 4</button>', 'flex-basis: 100%', '<button type="button">Shields 9</button>', '<button type="button">Resistance 5</button>',
         ], false);
 });
 

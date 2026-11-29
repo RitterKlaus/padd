@@ -17,4 +17,5 @@ export type Starship = {
     scale: number;
     power: number;
     shields: number;
+    resistance: number;
 };

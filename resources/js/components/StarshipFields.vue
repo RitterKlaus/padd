@@ -14,6 +14,7 @@ type StatField = {
     label: string;
     min: number;
     max: number;
+    startsRow?: boolean;
 };
 
 const blocks: { title: string; fields: StatField[] }[] = [
@@ -47,9 +48,16 @@ const blocks: { title: string; fields: StatField[] }[] = [
     {
         title: 'Structure',
         fields: [
-            { name: 'scale', label: 'Scale', min: 1, max: 20 },
             { name: 'power', label: 'Power', min: 0, max: 50 },
-            { name: 'shields', label: 'Shields', min: 0, max: 30 },
+            { name: 'scale', label: 'Scale', min: 1, max: 20 },
+            {
+                name: 'shields',
+                label: 'Shields',
+                min: 0,
+                max: 30,
+                startsRow: true,
+            },
+            { name: 'resistance', label: 'Resistance', min: 0, max: 20 },
         ],
     },
 ];
@@ -93,6 +101,7 @@ const blocks: { title: string; fields: StatField[] }[] = [
                 v-for="stat in block.fields"
                 :key="stat.name"
                 class="grid gap-2"
+                :class="{ 'sm:col-start-1': stat.startsRow }"
             >
                 <Label :for="stat.name">{{ stat.label }}</Label>
                 <Input
