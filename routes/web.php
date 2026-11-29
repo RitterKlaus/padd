@@ -18,6 +18,8 @@ Route::get('/', fn () => Inertia::render('Welcome', [
 Route::middleware('throttle:padd')->group(function () {
     Route::get('padd/{user:padd_token}', [PaddController::class, 'show'])->name('padd.show');
     Route::get('padd/{user:padd_token}/image', [PaddController::class, 'image'])->name('padd.image');
+    Route::get('padd/{user:padd_token}/starships', [PaddController::class, 'starships'])->name('padd.starships');
+    Route::get('padd/{user:padd_token}/starships/{starship}', [PaddController::class, 'starship'])->scopeBindings()->name('padd.starship');
     Route::get('padd/{user:padd_token}/version', [PaddController::class, 'version'])->name('padd.version');
 });
 

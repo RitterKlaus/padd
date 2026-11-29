@@ -2,6 +2,7 @@
 
 use App\Enums\LcarsTheme;
 use App\Models\Handout;
+use App\Models\Starship;
 use App\Models\User;
 use App\Services\QrCodeGenerator;
 use Illuminate\Support\Facades\File;
@@ -14,7 +15,8 @@ beforeEach(function () {
         <html><head><title>Classic</title><link href="assets/classic.css"></head><body>
         <button onclick="playSoundAndRedirect('audio2', '')">LCARS</button>
         <nav><button onclick="playSoundAndRedirect('audio2', '')" class="nav-1 animation-on">01-57585</button>
-        <button onclick="playSoundAndRedirect('audio2', '')" class="nav-2">02-394</button></nav>
+        <button onclick="playSoundAndRedirect('audio2', '')" class="nav-2">02-394</button>
+        <button onclick="playSoundAndRedirect('audio2', '')" class="nav-3">03-2187</button></nav>
         <main><h1>Hello</h1></main>
         <footer>Content &copy; 2026 *replace this text* <br> LCARS Inspired Website Template</footer>
         <script src="assets/lcars.js"></script></body></html>
@@ -182,6 +184,69 @@ test('the first navigation button opens the briefing', function () {
     $this->get(route('padd.show', $user->padd_token))
         ->assertOk()
         ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url}&quot;)\" class=\"nav-1 animation-on\">Briefing</button>", false)
-        ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', '')\" class=\"nav-2\">02-394</button>", false)
+        ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', '')\" class=\"nav-3\">03-2187</button>", false)
         ->assertDontSee('01-57585');
+});
+
+test('the second navigation button lists the starships of the user', function () {
+    $user = User::factory()->create();
+    $voyager = Starship::factory()->for($user)->create(['name' => 'Voyager']);
+    $defiant = Starship::factory()->for($user)->create(['name' => 'Defiant <NX>']);
+    Starship::factory()->create(['name' => 'Foreign ship']);
+    $url = fn (Starship $starship): string => route('padd.starship', ['user' => $user->padd_token, 'starship' => $starship], absolute: false);
+
+    $this->get(route('padd.starships', $user->padd_token))
+        ->assertOk()
+        ->assertSee('<title>Starships</title>', false)
+        ->assertSee('class="nav-2">Starships</button>', false)
+        ->assertSeeInOrder([
+            '<div class="buttons">',
+            "<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url($defiant)}&quot;)\">Defiant &lt;NX&gt;</button>",
+            "<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url($voyager)}&quot;)\">Voyager</button>",
+        ], false)
+        ->assertDontSee('Foreign ship');
+});
+
+test('the starship list shows a hint without starships', function () {
+    $this->get(route('padd.starships', User::factory()->create()->padd_token))
+        ->assertOk()
+        ->assertSee('No starships available.')
+        ->assertDontSee('<div class="buttons">', false);
+});
+
+test('the details of a starship are shown as buttons', function () {
+    $starship = Starship::factory()->create([
+        'name' => 'U.S.S. Enterprise', 'space_frame' => 'Constitution',
+        'engines' => 10, 'communications' => 7, 'command' => 3, 'medicine' => 0,
+        'scale' => 4, 'power' => 12, 'shields' => 9,
+    ]);
+
+    $this->get(route('padd.starship', ['user' => $starship->user->padd_token, 'starship' => $starship]))
+        ->assertOk()
+        ->assertSeeInOrder([
+            '<h1>U.S.S. Enterprise</h1>',
+            '<p>Space frame: Constitution</p>',
+            '<h2>Systems</h2>', '<button type="button">Engines 10</button>', '<button type="button">Weapons', 'flex-basis: 100%', '<button type="button">Structure', '<button type="button">Communications 7</button>',
+            '<h2>Departments</h2>', '<button type="button">Command 3</button>', 'flex-basis: 100%', '<button type="button">Medicine 0</button>',
+            '<h2>Structure</h2>', '<button type="button">Scale 4</button>', '<button type="button">Power 12</button>', '<button type="button">Shields 9</button>',
+        ], false);
+});
+
+test('starships of other users are not found on the PADD', function () {
+    $starship = Starship::factory()->create();
+    $other = User::factory()->create();
+
+    $this->get(route('padd.starship', ['user' => $other->padd_token, 'starship' => $starship]))->assertNotFound();
+    $this->get(route('padd.starship', ['user' => 'unknown', 'starship' => $starship]))->assertNotFound();
+    $this->get(route('padd.starships', 'unknown'))->assertNotFound();
+});
+
+test('every PADD page switches to the briefing when the active handout changes', function () {
+    $starship = Starship::factory()->create();
+    $briefingUrl = route('padd.show', $starship->user->padd_token, absolute: false);
+
+    $this->get(route('padd.starship', ['user' => $starship->user->padd_token, 'starship' => $starship]))
+        ->assertOk()
+        ->assertSee('const briefingUrl = '.json_encode($briefingUrl), false)
+        ->assertSee('window.location.href = briefingUrl', false);
 });

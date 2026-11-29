@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\LcarsTheme;
 use App\Exceptions\LcarsTemplateException;
 use App\Models\Handout;
+use App\Models\Starship;
 use App\Models\User;
 use App\Services\HandoutFormatter;
 use App\Services\LcarsRenderer;
@@ -20,35 +21,49 @@ class PaddController extends Controller
         'X-Robots-Tag' => 'noindex, nofollow',
     ];
 
+    public function __construct(private LcarsRenderer $renderer) {}
+
     /**
      * Show the user's active handout in the LCARS design.
      */
-    public function show(User $user, LcarsRenderer $renderer, HandoutFormatter $formatter): Response
+    public function show(User $user, HandoutFormatter $formatter): Response
     {
         $handout = $user->activeHandout();
-        $theme = $handout->theme ?? $user->latestTheme();
 
-        try {
-            $html = $renderer->render(
-                $theme,
-                $handout->title ?? 'PADD',
-                view('padd.content', [
-                    'handout' => $handout,
-                    'body' => $formatter->toHtml($handout->body ?? '', $this->imageHtml($user, $handout)),
-                ])->render(),
-                view('padd.poll', [
-                    'versionUrl' => route('padd.version', $user->padd_token, absolute: false),
-                    'version' => $this->versionOf($handout, $theme),
-                ])->render(),
-                ['nav-1' => ['label' => 'Briefing', 'url' => route('padd.show', $user->padd_token, absolute: false)]],
-            );
-        } catch (LcarsTemplateException $exception) {
-            report($exception);
+        return $this->page($user, $handout->title ?? 'PADD', view('padd.content', [
+            'handout' => $handout,
+            'body' => $formatter->toHtml($handout->body ?? '', $this->imageHtml($user, $handout)),
+        ])->render());
+    }
 
-            return response()->view('padd.unavailable', [], 503, self::HEADERS);
-        }
+    /**
+     * Show a button for each starship of the user.
+     */
+    public function starships(User $user): Response
+    {
+        $starships = $user->starships()->orderBy('name')->orderBy('id')->get(['id', 'name']);
 
-        return response($html, 200, self::HEADERS);
+        return $this->page($user, 'Starships', view('padd.starships', [
+            'starships' => $starships->map(fn (Starship $starship): array => [
+                'name' => $starship->name,
+                'url' => route('padd.starship', ['user' => $user->padd_token, 'starship' => $starship], absolute: false),
+            ]),
+        ])->render());
+    }
+
+    /**
+     * Show the stats of a starship of the user.
+     */
+    public function starship(User $user, Starship $starship): Response
+    {
+        return $this->page($user, $starship->name, view('padd.starship', [
+            'starship' => $starship,
+            'groups' => [
+                'Systems' => array_chunk(Starship::SYSTEMS, 3),
+                'Departments' => array_chunk(Starship::DEPARTMENTS, 3),
+                'Structure' => [['scale', 'power', 'shields']],
+            ],
+        ])->render());
     }
 
     /**
@@ -68,13 +83,50 @@ class PaddController extends Controller
      */
     public function version(User $user): JsonResponse
     {
-        $handout = $user->activeHandout();
-        $theme = $handout->theme ?? $user->latestTheme();
-
         return response()->json(
-            ['version' => $this->versionOf($handout, $theme)],
+            ['version' => $this->versionOf($user)],
             headers: self::HEADERS,
         );
+    }
+
+    /**
+     * Render a page of the PADD in the design of the active handout. When the
+     * active handout changes, every page switches to the briefing.
+     */
+    private function page(User $user, string $title, string $content): Response
+    {
+        $briefingUrl = route('padd.show', $user->padd_token, absolute: false);
+
+        try {
+            $html = $this->renderer->render(
+                $this->themeOf($user),
+                $title,
+                $content,
+                view('padd.poll', [
+                    'versionUrl' => route('padd.version', $user->padd_token, absolute: false),
+                    'version' => $this->versionOf($user),
+                    'briefingUrl' => $briefingUrl,
+                ])->render(),
+                [
+                    'nav-1' => ['label' => 'Briefing', 'url' => $briefingUrl],
+                    'nav-2' => ['label' => 'Starships', 'url' => route('padd.starships', $user->padd_token, absolute: false)],
+                ],
+            );
+        } catch (LcarsTemplateException $exception) {
+            report($exception);
+
+            return response()->view('padd.unavailable', [], 503, self::HEADERS);
+        }
+
+        return response($html, 200, self::HEADERS);
+    }
+
+    /**
+     * Get the design of the active handout, or of the handout created last.
+     */
+    private function themeOf(User $user): LcarsTheme
+    {
+        return $user->activeHandout()->theme ?? $user->latestTheme();
     }
 
     /**
@@ -92,10 +144,12 @@ class PaddController extends Controller
     }
 
     /**
-     * Calculate a hash that changes whenever the displayed content changes.
+     * Calculate a hash that changes whenever the active handout or the design changes.
      */
-    private function versionOf(?Handout $handout, LcarsTheme $theme): string
+    private function versionOf(User $user): string
     {
-        return hash('sha256', serialize([$theme->value, $handout?->id, $handout?->title, $handout?->body, $handout?->image_path]));
+        $handout = $user->activeHandout();
+
+        return hash('sha256', serialize([$this->themeOf($user)->value, $handout?->id, $handout?->title, $handout?->body, $handout?->image_path]));
     }
 }

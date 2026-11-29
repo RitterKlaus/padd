@@ -2,6 +2,7 @@
     (function () {
         const url = @json($versionUrl);
         const version = @json($version);
+        const briefingUrl = @json($briefingUrl);
 
         setInterval(async function () {
             try {
@@ -11,7 +12,7 @@
                 });
 
                 if (response.ok && (await response.json()).version !== version) {
-                    window.location.reload();
+                    window.location.href = briefingUrl;
                 }
             } catch {
                 // The PADD keeps its content while the server cannot be reached.

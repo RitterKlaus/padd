@@ -181,8 +181,10 @@ const sections = [
                 </p>
                 <p>
                     The "Briefing" button at the top of the PADD always leads
-                    back to the shown handout. The Picard design has no such
-                    button.
+                    back to the shown handout. The "Starships" button next to it
+                    shows a button for each of your starships; select one to see
+                    its stats. When you show another handout, the PADD switches
+                    back to the briefing. The Picard design has neither button.
                 </p>
             </section>
 
