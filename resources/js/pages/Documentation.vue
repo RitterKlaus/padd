@@ -192,8 +192,8 @@ const sections = [
                 <h2 class="text-lg font-semibold">Starships</h2>
                 <p>
                     Open <Link :href="starships()">Starships</Link> in the menu
-                    to keep the stats of your starships at hand. Like your
-                    handouts, only you can see them.
+                    to keep the stats of your starships at hand. Other users
+                    cannot see them in the app.
                 </p>
                 <ul>
                     <li>
@@ -206,6 +206,10 @@ const sections = [
                     </li>
                     <li>
                         Select the trash icon and confirm to delete a starship.
+                    </li>
+                    <li>
+                        Turn on the switch "On PADD" to list a starship on the
+                        PADD. New starships are not listed until you turn it on.
                     </li>
                 </ul>
                 <p>

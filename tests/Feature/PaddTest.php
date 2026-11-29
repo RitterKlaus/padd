@@ -190,9 +190,10 @@ test('the first navigation button opens the briefing', function () {
 
 test('the second navigation button lists the starships of the user', function () {
     $user = User::factory()->create();
-    $voyager = Starship::factory()->for($user)->create(['name' => 'Voyager']);
-    $defiant = Starship::factory()->for($user)->create(['name' => 'Defiant <NX>']);
-    Starship::factory()->create(['name' => 'Foreign ship']);
+    $voyager = Starship::factory()->for($user)->create(['name' => 'Voyager', 'is_visible' => true]);
+    $defiant = Starship::factory()->for($user)->create(['name' => 'Defiant <NX>', 'is_visible' => true]);
+    Starship::factory()->for($user)->create(['name' => 'Hidden ship']);
+    Starship::factory()->create(['name' => 'Foreign ship', 'is_visible' => true]);
     $url = fn (Starship $starship): string => route('padd.starship', ['user' => $user->padd_token, 'starship' => $starship], absolute: false);
 
     $this->get(route('padd.starships', $user->padd_token))
@@ -204,6 +205,7 @@ test('the second navigation button lists the starships of the user', function ()
             "<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url($defiant)}&quot;)\">Defiant &lt;NX&gt;</button>",
             "<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url($voyager)}&quot;)\">Voyager</button>",
         ], false)
+        ->assertDontSee('Hidden ship')
         ->assertDontSee('Foreign ship');
 });
 
@@ -218,7 +220,7 @@ test('the details of a starship are shown as buttons', function () {
     $starship = Starship::factory()->create([
         'name' => 'U.S.S. Enterprise', 'space_frame' => 'Constitution',
         'engines' => 10, 'communications' => 7, 'command' => 3, 'medicine' => 0,
-        'scale' => 4, 'power' => 12, 'shields' => 9,
+        'scale' => 4, 'power' => 12, 'shields' => 9, 'is_visible' => true,
     ]);
 
     $this->get(route('padd.starship', ['user' => $starship->user->padd_token, 'starship' => $starship]))
@@ -233,16 +235,20 @@ test('the details of a starship are shown as buttons', function () {
 });
 
 test('starships of other users are not found on the PADD', function () {
-    $starship = Starship::factory()->create();
+    $starship = Starship::factory()->create(['is_visible' => true]);
     $other = User::factory()->create();
 
     $this->get(route('padd.starship', ['user' => $other->padd_token, 'starship' => $starship]))->assertNotFound();
     $this->get(route('padd.starship', ['user' => 'unknown', 'starship' => $starship]))->assertNotFound();
     $this->get(route('padd.starships', 'unknown'))->assertNotFound();
+
+    $starship->is_visible = false;
+    $starship->save();
+    $this->get(route('padd.starship', ['user' => $starship->user->padd_token, 'starship' => $starship]))->assertNotFound();
 });
 
 test('every PADD page switches to the briefing when the active handout changes', function () {
-    $starship = Starship::factory()->create();
+    $starship = Starship::factory()->create(['is_visible' => true]);
     $briefingUrl = route('padd.show', $starship->user->padd_token, absolute: false);
 
     $this->get(route('padd.starship', ['user' => $starship->user->padd_token, 'starship' => $starship]))

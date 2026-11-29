@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,12 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import { create, destroy, edit, index } from '@/routes/starships';
+import {
+    destroy as hideFromPadd,
+    update as listOnPadd,
+} from '@/routes/starships/visibility';
 import type { Starship } from '@/types';
 
 defineOptions({
@@ -28,8 +33,15 @@ defineOptions({
 });
 
 defineProps<{
-    starships: Starship[];
+    starships: (Starship & { is_visible: boolean })[];
 }>();
+
+const setVisibility = (starship: Starship, isVisible: boolean) => {
+    router.visit(
+        isVisible ? listOnPadd(starship.id) : hideFromPadd(starship.id),
+        { preserveScroll: true },
+    );
+};
 </script>
 
 <template>
@@ -81,6 +93,9 @@ defineProps<{
                         >
                             Shields
                         </th>
+                        <th scope="col" class="px-4 py-2 font-medium">
+                            On PADD
+                        </th>
                         <th scope="col" class="px-4 py-2">
                             <span class="sr-only">Actions</span>
                         </th>
@@ -107,6 +122,16 @@ defineProps<{
                         </td>
                         <td class="px-4 py-2 text-right tabular-nums">
                             {{ starship.shields }}
+                        </td>
+                        <td class="px-4 py-2">
+                            <Switch
+                                :model-value="starship.is_visible"
+                                :aria-label="`List ${starship.name} on the PADD`"
+                                @update:model-value="
+                                    (isVisible: boolean) =>
+                                        setVisibility(starship, isVisible)
+                                "
+                            />
                         </td>
                         <td class="px-2 py-1">
                             <div class="flex justify-end gap-1">

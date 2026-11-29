@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property int $scale
  * @property int $power
  * @property int $shields
+ * @property bool $is_visible
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -81,6 +82,7 @@ class Starship extends Model
             'scale' => 'integer',
             'power' => 'integer',
             'shields' => 'integer',
+            'is_visible' => 'boolean',
         ];
     }
 }

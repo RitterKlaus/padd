@@ -18,7 +18,7 @@ class StarshipController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('starships/Index', [
-            'starships' => $request->user()->starships()->orderBy('name')->orderBy('id')->get(Starship::STATS),
+            'starships' => $request->user()->starships()->orderBy('name')->orderBy('id')->get([...Starship::STATS, 'is_visible']),
         ]);
     }
 

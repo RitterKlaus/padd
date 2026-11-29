@@ -34,7 +34,10 @@ test('users only see their own starships sorted by name', function () {
         ->get(route('starships.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('starships/Index')
-            ->where('starships', [$first->only(Starship::STATS), $second->only(Starship::STATS)]));
+            ->where('starships', [
+                [...$first->only(Starship::STATS), 'is_visible' => false],
+                [...$second->only(Starship::STATS), 'is_visible' => false],
+            ]));
 });
 
 test('users can open the form for a new starship', function () {

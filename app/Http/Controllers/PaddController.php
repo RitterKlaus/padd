@@ -37,11 +37,11 @@ class PaddController extends Controller
     }
 
     /**
-     * Show a button for each starship of the user.
+     * Show a button for each listed starship of the user.
      */
     public function starships(User $user): Response
     {
-        $starships = $user->starships()->orderBy('name')->orderBy('id')->get(['id', 'name']);
+        $starships = $user->starships()->where('is_visible', true)->orderBy('name')->orderBy('id')->get(['id', 'name']);
 
         return $this->page($user, 'Starships', view('padd.starships', [
             'starships' => $starships->map(fn (Starship $starship): array => [
@@ -52,10 +52,12 @@ class PaddController extends Controller
     }
 
     /**
-     * Show the stats of a starship of the user.
+     * Show the stats of a listed starship of the user.
      */
     public function starship(User $user, Starship $starship): Response
     {
+        abort_unless($starship->is_visible, 404);
+
         return $this->page($user, $starship->name, view('padd.starship', [
             'starship' => $starship,
             'groups' => [
