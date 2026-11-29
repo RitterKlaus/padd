@@ -40,12 +40,12 @@ test('users can create a starship', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('starships.store'), starshipData(['scale' => '0', 'power' => '999']))
+        ->post(route('starships.store'), starshipData(['scale' => '1', 'power' => '50', 'shields' => '30']))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('starships.index'));
 
     expect($user->starships()->sole()->only(['name', 'space_frame', 'scale', 'power', 'shields']))
-        ->toBe(starshipData(['scale' => 0, 'power' => 999]));
+        ->toBe(starshipData(['scale' => 1, 'power' => 50, 'shields' => 30]));
 });
 
 test('users can edit their own starship', function () {
@@ -57,11 +57,12 @@ test('users can edit their own starship', function () {
             ->component('starships/Edit')
             ->where('starship', $starship->only(Starship::STATS)));
 
-    $this->put(route('starships.update', $starship), starshipData())
+    $this->put(route('starships.update', $starship), starshipData(['scale' => 10, 'power' => 0, 'shields' => 0]))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('starships.index'));
 
-    expect($starship->refresh()->only(['name', 'space_frame', 'scale', 'power', 'shields']))->toBe(starshipData());
+    expect($starship->refresh()->only(['name', 'space_frame', 'scale', 'power', 'shields']))
+        ->toBe(starshipData(['scale' => 10, 'power' => 0, 'shields' => 0]));
 });
 
 test('users can delete their own starship', function () {
@@ -105,8 +106,12 @@ test('invalid starships are rejected', function (array $override, string $field,
     'long space frame' => [['space_frame' => str_repeat('a', 256)], 'space_frame', 'The space frame field must not be greater than 255 characters.'],
     'missing scale' => [['scale' => ''], 'scale', 'The scale field is required.'],
     'decimal power' => [['power' => '1.5'], 'power', 'The power field must be an integer.'],
+    'scale too small' => [['scale' => 0], 'scale', 'The scale field must be at least 1.'],
+    'scale too large' => [['scale' => 11], 'scale', 'The scale field must not be greater than 10.'],
+    'negative power' => [['power' => -1], 'power', 'The power field must be at least 0.'],
+    'power too large' => [['power' => 51], 'power', 'The power field must not be greater than 50.'],
     'negative shields' => [['shields' => -1], 'shields', 'The shields field must be at least 0.'],
-    'too many shields' => [['shields' => 1000], 'shields', 'The shields field must not be greater than 999.'],
+    'shields too large' => [['shields' => 31], 'shields', 'The shields field must not be greater than 30.'],
 ]);
 
 test('starships are deleted together with their user', function () {

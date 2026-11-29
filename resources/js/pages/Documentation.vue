@@ -200,7 +200,10 @@ const sections = [
                         Select the trash icon and confirm to delete a starship.
                     </li>
                 </ul>
-                <p>Scale, power and shields are whole numbers from 0 to 999.</p>
+                <p>
+                    Scale is a whole number from 1 to 10, power from 0 to 50 and
+                    shields from 0 to 30.
+                </p>
             </section>
 
             <section id="settings">

@@ -10,9 +10,9 @@ defineProps<{
 }>();
 
 const stats = [
-    { name: 'scale', label: 'Scale' },
-    { name: 'power', label: 'Power' },
-    { name: 'shields', label: 'Shields' },
+    { name: 'scale', label: 'Scale', min: 1, max: 10 },
+    { name: 'power', label: 'Power', min: 0, max: 50 },
+    { name: 'shields', label: 'Shields', min: 0, max: 30 },
 ] as const;
 </script>
 
@@ -52,8 +52,8 @@ const stats = [
                     inputmode="numeric"
                     :default-value="starship?.[stat.name]"
                     required
-                    min="0"
-                    max="999"
+                    :min="stat.min"
+                    :max="stat.max"
                     step="1"
                 />
                 <InputError :message="errors[stat.name]" />

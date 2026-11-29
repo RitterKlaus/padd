@@ -17,9 +17,9 @@ class StarshipRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'space_frame' => ['required', 'string', 'max:255'],
-            'scale' => ['required', 'integer', 'min:0', 'max:999'],
-            'power' => ['required', 'integer', 'min:0', 'max:999'],
-            'shields' => ['required', 'integer', 'min:0', 'max:999'],
+            'scale' => ['required', 'integer', 'min:1', 'max:10'],
+            'power' => ['required', 'integer', 'min:0', 'max:50'],
+            'shields' => ['required', 'integer', 'min:0', 'max:30'],
         ];
     }
 }
