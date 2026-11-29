@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatLevel;
 use Database\Factories\StarshipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -59,6 +60,32 @@ class Starship extends Model
      * @var list<string>
      */
     public const STATS = ['id', 'name', 'space_frame', ...self::SYSTEMS, ...self::DEPARTMENTS, 'scale', 'power', 'shields'];
+
+    /**
+     * Get the level of a system or department value for its color on the PADD.
+     * Systems are low below 7, medium from 7 to 9 and high from 10. Departments
+     * are low up to 2, medium at 3 and 4 and high from 5. Other values have no level.
+     */
+    public function statLevel(string $stat): ?StatLevel
+    {
+        $thresholds = match (true) {
+            in_array($stat, self::SYSTEMS, true) => ['medium' => 7, 'high' => 10],
+            in_array($stat, self::DEPARTMENTS, true) => ['medium' => 3, 'high' => 5],
+            default => null,
+        };
+
+        if ($thresholds === null) {
+            return null;
+        }
+
+        $value = (int) $this->getAttribute($stat);
+
+        return match (true) {
+            $value >= $thresholds['high'] => StatLevel::High,
+            $value >= $thresholds['medium'] => StatLevel::Medium,
+            default => StatLevel::Low,
+        };
+    }
 
     /**
      * Get the user who owns the starship.

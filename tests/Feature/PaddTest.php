@@ -228,8 +228,8 @@ test('the details of a starship are shown as buttons', function () {
         ->assertSeeInOrder([
             '<h1>U.S.S. Enterprise</h1>',
             '<p>Space frame: Constitution</p>',
-            "<div class=\"lcars-text-bar\">\n<h4>Systems</h4>\n</div>", '<button type="button">Engines 10</button>', '<button type="button">Weapons', 'flex-basis: 100%', '<button type="button">Structure', '<button type="button">Communications 7</button>',
-            "<div class=\"lcars-text-bar\">\n<h4>Departments</h4>\n</div>", '<button type="button">Command 3</button>', 'flex-basis: 100%', '<button type="button">Medicine 0</button>',
+            "<div class=\"lcars-text-bar\">\n<h4>Systems</h4>\n</div>", '<button type="button" class="stat-high">Engines 10</button>', '>Weapons ', 'flex-basis: 100%', '>Structure ', '<button type="button" class="stat-medium">Communications 7</button>',
+            "<div class=\"lcars-text-bar\">\n<h4>Departments</h4>\n</div>", '<button type="button" class="stat-medium">Command 3</button>', 'flex-basis: 100%', '<button type="button" class="stat-low">Medicine 0</button>',
             "<div class=\"lcars-text-bar\">\n<h4>Structure</h4>\n</div>", '<button type="button">Scale 4</button>', '<button type="button">Power 12</button>', '<button type="button">Shields 9</button>',
         ], false);
 });
@@ -261,4 +261,10 @@ test('text bar headings are not moved up in browsers that support text-box', fun
     $this->get(route('padd.show', User::factory()->create()->padd_token))
         ->assertOk()
         ->assertSee('@supports (text-box: trim-both cap alphabetic) { .lcars-text-bar h2, .lcars-text-bar h3, .lcars-text-bar h4, .lcars-text-bar span { position: static; } }', false);
+});
+
+test('the value levels use the colors of the design', function () {
+    $this->get(route('padd.show', User::factory()->create()->padd_token))
+        ->assertOk()
+        ->assertSee('.buttons button.stat-low { background-color: var(--lilac); } .buttons button.stat-medium { background-color: var(--african-violet); } .buttons button.stat-high { background-color: var(--almond-creme); }', false);
 });

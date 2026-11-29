@@ -217,6 +217,12 @@ const sections = [
                     to 10. Scale is a whole number from 1 to 10, power from 0 to
                     50 and shields from 0 to 30.
                 </p>
+                <p>
+                    On the PADD, the colors of the systems and departments show
+                    how good they are. Systems are low below 7, medium from 7 to
+                    9 and high from 10. Departments are low up to 2, medium at 3
+                    and 4 and high from 5. Higher values have brighter colors.
+                </p>
             </section>
 
             <section id="settings">

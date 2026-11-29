@@ -10,7 +10,7 @@
 <div style="flex-basis: 100%; height: 0"></div>
 @endif
 @foreach ($row as $stat)
-<button type="button">{{ ucfirst($stat) }} {{ $starship->{$stat} }}</button>
+<button type="button"@if ($level = $starship->statLevel($stat)) class="{{ $level->cssClass() }}"@endif>{{ ucfirst($stat) }} {{ $starship->{$stat} }}</button>
 @endforeach
 @endforeach
 </div>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\LcarsTheme;
+use App\Enums\StatLevel;
 use App\Exceptions\LcarsTemplateException;
 
 /**
@@ -11,14 +12,6 @@ use App\Exceptions\LcarsTemplateException;
  */
 class LcarsRenderer
 {
-    /**
-     * Firefox has supported "text-box" for some time, but the templates still
-     * move text bar headings up for Firefox. That uncovers the bar below them.
-     */
-    private const STYLE_FIXES = '<style>@supports (text-box: trim-both cap alphabetic) { '
-        .'.lcars-text-bar h2, .lcars-text-bar h3, .lcars-text-bar h4, .lcars-text-bar span { position: static; } '
-        .'}</style>';
-
     /**
      * Render the template. The content and script must be safe HTML. The
      * navigation gives buttons like "nav-1" a label and a target; templates
@@ -46,7 +39,7 @@ class LcarsRenderer
         );
         $html = (string) preg_replace('~Content &copy;[^<]*(<br\s*/?>)?~i', '', $html);
 
-        $html = $this->replace('~<title>.*?</title>~is', '<meta charset="utf-8"><title>'.e($title).'</title>'.self::STYLE_FIXES, $html, $fileName);
+        $html = $this->replace('~<title>.*?</title>~is', '<meta charset="utf-8"><title>'.e($title).'</title>'.$this->styles($theme), $html, $fileName);
         $html = $this->replace('~</body>~i', $script.'</body>', $html, $fileName);
 
         foreach ($navigation as $buttonClass => $button) {
@@ -54,6 +47,25 @@ class LcarsRenderer
         }
 
         return $this->replace('~<main\b[^>]*>.*?</main>~is', '<main style="overflow-wrap: anywhere">'.$content.'</main>', $html, $fileName);
+    }
+
+    /**
+     * Get the styles added to every template: the colors of the value levels and
+     * a fix for Firefox. Firefox has supported "text-box" for some time, but the
+     * templates still move text bar headings up for it, which uncovers the bar.
+     */
+    private function styles(LcarsTheme $theme): string
+    {
+        $colors = $theme->statColors();
+        $rules = [
+            '@supports (text-box: trim-both cap alphabetic) { .lcars-text-bar h2, .lcars-text-bar h3, .lcars-text-bar h4, .lcars-text-bar span { position: static; } }',
+        ];
+
+        foreach ([StatLevel::Low->cssClass() => $colors['low'], StatLevel::Medium->cssClass() => $colors['medium'], StatLevel::High->cssClass() => $colors['high']] as $class => $color) {
+            $rules[] = ".buttons button.{$class} { background-color: var({$color}); }";
+        }
+
+        return '<style>'.implode(' ', $rules).'</style>';
     }
 
     /**

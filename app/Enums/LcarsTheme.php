@@ -20,6 +20,24 @@ enum LcarsTheme: string
     }
 
     /**
+     * Get the color variables of the design for low, medium and high values.
+     * Higher values use brighter colors; all keep black text readable.
+     *
+     * @return array{low: string, medium: string, high: string}
+     */
+    public function statColors(): array
+    {
+        return match ($this) {
+            self::Classic => ['low' => '--lilac', 'medium' => '--african-violet', 'high' => '--almond-creme'],
+            self::LowerDecks => ['low' => '--pumpkin-pie', 'medium' => '--harvestgold', 'high' => '--butter'],
+            self::LowerDecksPadd => ['low' => '--alpha-blue', 'medium' => '--arctic-ice', 'high' => '--radioactive'],
+            self::NemesisBlue => ['low' => '--red-copper', 'medium' => '--cool', 'high' => '--ghost'],
+            self::Picard => ['low' => '--primary-gray', 'medium' => '--light-gray', 'high' => '--ghost-gray'],
+            self::Voyager => ['low' => '--pewter', 'medium' => '--silver', 'high' => '--command-gold'],
+        };
+    }
+
+    /**
      * Get the name displayed to the user.
      */
     public function label(): string
