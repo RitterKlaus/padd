@@ -1,7 +1,9 @@
 <h1>{{ $starship->name }}</h1>
 <p>Space frame: {{ $starship->space_frame }}</p>
 @foreach ($groups as $heading => $rows)
-<h2>{{ $heading }}</h2>
+<div class="lcars-text-bar">
+<h4>{{ $heading }}</h4>
+</div>
 <div class="buttons">
 @foreach ($rows as $row)
 @if (! $loop->first)

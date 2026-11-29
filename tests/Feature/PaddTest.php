@@ -183,7 +183,7 @@ test('the first navigation button opens the briefing', function () {
 
     $this->get(route('padd.show', $user->padd_token))
         ->assertOk()
-        ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url}&quot;)\" class=\"nav-1 animation-on\">Briefing</button>", false)
+        ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url}&quot;)\" class=\"nav-1 animation-off\">Briefing</button>", false)
         ->assertSee("<button onclick=\"playSoundAndRedirect('audio2', '')\" class=\"nav-3\">03-2187</button>", false)
         ->assertDontSee('01-57585');
 });
@@ -198,7 +198,7 @@ test('the second navigation button lists the starships of the user', function ()
     $this->get(route('padd.starships', $user->padd_token))
         ->assertOk()
         ->assertSee('<title>Starships</title>', false)
-        ->assertSee('class="nav-2">Starships</button>', false)
+        ->assertSee('class="nav-2 animation-off">Starships</button>', false)
         ->assertSeeInOrder([
             '<div class="buttons">',
             "<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url($defiant)}&quot;)\">Defiant &lt;NX&gt;</button>",
@@ -226,9 +226,9 @@ test('the details of a starship are shown as buttons', function () {
         ->assertSeeInOrder([
             '<h1>U.S.S. Enterprise</h1>',
             '<p>Space frame: Constitution</p>',
-            '<h2>Systems</h2>', '<button type="button">Engines 10</button>', '<button type="button">Weapons', 'flex-basis: 100%', '<button type="button">Structure', '<button type="button">Communications 7</button>',
-            '<h2>Departments</h2>', '<button type="button">Command 3</button>', 'flex-basis: 100%', '<button type="button">Medicine 0</button>',
-            '<h2>Structure</h2>', '<button type="button">Scale 4</button>', '<button type="button">Power 12</button>', '<button type="button">Shields 9</button>',
+            "<div class=\"lcars-text-bar\">\n<h4>Systems</h4>\n</div>", '<button type="button">Engines 10</button>', '<button type="button">Weapons', 'flex-basis: 100%', '<button type="button">Structure', '<button type="button">Communications 7</button>',
+            "<div class=\"lcars-text-bar\">\n<h4>Departments</h4>\n</div>", '<button type="button">Command 3</button>', 'flex-basis: 100%', '<button type="button">Medicine 0</button>',
+            "<div class=\"lcars-text-bar\">\n<h4>Structure</h4>\n</div>", '<button type="button">Scale 4</button>', '<button type="button">Power 12</button>', '<button type="button">Shields 9</button>',
         ], false);
 });
 
@@ -249,4 +249,10 @@ test('every PADD page switches to the briefing when the active handout changes',
         ->assertOk()
         ->assertSee('const briefingUrl = '.json_encode($briefingUrl), false)
         ->assertSee('window.location.href = briefingUrl', false);
+});
+
+test('text bar headings are not moved up in browsers that support text-box', function () {
+    $this->get(route('padd.show', User::factory()->create()->padd_token))
+        ->assertOk()
+        ->assertSee('@supports (text-box: trim-both cap alphabetic) { .lcars-text-bar h2, .lcars-text-bar h3, .lcars-text-bar h4, .lcars-text-bar span { position: static; } }', false);
 });

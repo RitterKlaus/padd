@@ -12,6 +12,14 @@ use App\Exceptions\LcarsTemplateException;
 class LcarsRenderer
 {
     /**
+     * Firefox has supported "text-box" for some time, but the templates still
+     * move text bar headings up for Firefox. That uncovers the bar below them.
+     */
+    private const STYLE_FIXES = '<style>@supports (text-box: trim-both cap alphabetic) { '
+        .'.lcars-text-bar h2, .lcars-text-bar h3, .lcars-text-bar h4, .lcars-text-bar span { position: static; } '
+        .'}</style>';
+
+    /**
      * Render the template. The content and script must be safe HTML. The
      * navigation gives buttons like "nav-1" a label and a target; templates
      * without such a button stay unchanged.
@@ -38,7 +46,7 @@ class LcarsRenderer
         );
         $html = (string) preg_replace('~Content &copy;[^<]*(<br\s*/?>)?~i', '', $html);
 
-        $html = $this->replace('~<title>.*?</title>~is', '<meta charset="utf-8"><title>'.e($title).'</title>', $html, $fileName);
+        $html = $this->replace('~<title>.*?</title>~is', '<meta charset="utf-8"><title>'.e($title).'</title>'.self::STYLE_FIXES, $html, $fileName);
         $html = $this->replace('~</body>~i', $script.'</body>', $html, $fileName);
 
         foreach ($navigation as $buttonClass => $button) {
@@ -50,7 +58,7 @@ class LcarsRenderer
 
     /**
      * Give the first button with the class a new label and target. It keeps its
-     * classes, so the colors and animations of the design stay the same.
+     * classes, so the colors of the design stay the same, but it stops blinking.
      */
     private function replaceNavButton(string $html, string $buttonClass, string $label, string $url): string
     {
@@ -59,10 +67,21 @@ class LcarsRenderer
 
         return preg_replace_callback(
             $pattern,
-            fn (array $matches): string => "<button onclick=\"playSoundAndRedirect('audio2', {$target})\" class=\"{$matches[1]}\">".e($label).'</button>',
+            fn (array $matches): string => "<button onclick=\"playSoundAndRedirect('audio2', {$target})\" class=\"".$this->withoutAnimation($matches[1]).'">'.e($label).'</button>',
             $html,
             1,
         ) ?? $html;
+    }
+
+    /**
+     * Replace the class "animation-on" by "animation-off", which all designs
+     * use to stop the blinking of a button.
+     */
+    private function withoutAnimation(string $classes): string
+    {
+        $classes = array_diff(preg_split('/\s+/', trim($classes)) ?: [], ['animation-on', 'animation-off']);
+
+        return implode(' ', [...$classes, 'animation-off']);
     }
 
     /**
