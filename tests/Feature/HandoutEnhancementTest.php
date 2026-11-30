@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Services\StarfleetStyleEnhancer;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 const COMPLETIONS_URL = 'https://ai.example.com/api/v1/chat/completions';
@@ -29,6 +30,19 @@ test('the text is enhanced by the AI service of the user', function () {
             ['role' => 'system', 'content' => StarfleetStyleEnhancer::PROMPT],
             ['role' => 'user', 'content' => 'We arrived.'],
         ]);
+});
+
+test('a successful enhancement refreshes the cached usage', function () {
+    Http::preventStrayRequests();
+    Http::fake([COMPLETIONS_URL => Http::response(['choices' => [['message' => ['content' => 'Enhanced']]]])]);
+    $user = User::factory()->withAiSettings()->create();
+    Cache::put("ai-usage:{$user->id}", ['kind' => 'requests'], 60);
+
+    $this->actingAs($user)
+        ->postJson(route('handouts.enhance'), ['body' => 'We arrived.'])
+        ->assertOk();
+
+    expect(Cache::has("ai-usage:{$user->id}"))->toBeFalse();
 });
 
 test('users without AI settings are asked to set them up', function () {

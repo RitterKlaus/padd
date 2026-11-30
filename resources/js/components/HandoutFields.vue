@@ -11,7 +11,9 @@ import {
     Undo2,
     X,
 } from '@lucide/vue';
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
+import AiUsageBar from '@/components/AiUsageBar.vue';
+import type { AiUsage } from '@/components/AiUsageBar.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,8 +25,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { enhance } from '@/routes/handouts';
+import { usage as enhancementUsage } from '@/routes/handouts/enhance';
 import { edit as editProfile } from '@/routes/profile';
 import type { Handout, ThemeOption } from '@/types';
 
@@ -50,6 +54,27 @@ const enhancedBodyTooLong = computed(
     () => (enhancedBody.value?.length ?? 0) > MAX_BODY_LENGTH,
 );
 
+const usageRequest = useHttp<object, { usage: AiUsage | null }>({});
+const usage = ref<AiUsage | null>(null);
+const usageLoaded = ref(false);
+
+const loadUsage = () => {
+    void usageRequest.get(enhancementUsage.url(), {
+        onSuccess: (response) => {
+            usage.value = response.usage;
+        },
+        onFinish: () => {
+            usageLoaded.value = true;
+        },
+    });
+};
+
+onMounted(() => {
+    if (props.canEnhance) {
+        loadUsage();
+    }
+});
+
 const enhanceStarfleetStyle = () => {
     enhancement.body = body.value;
     enhancement.clearErrors();
@@ -57,6 +82,7 @@ const enhanceStarfleetStyle = () => {
     void enhancement.post(enhance.url(), {
         onSuccess: (response) => {
             enhancedBody.value = response.text;
+            loadUsage();
         },
     });
 };
@@ -240,7 +266,11 @@ const insertLine = (line: string) => {
                     Enhance the Starfleet style
                 </Button>
             </div>
-            <p v-if="!canEnhance" class="text-sm text-muted-foreground">
+            <template v-if="canEnhance">
+                <Skeleton v-if="!usageLoaded" class="h-2 w-full" />
+                <AiUsageBar v-else-if="usage" :usage="usage" />
+            </template>
+            <p v-else class="text-sm text-muted-foreground">
                 To enhance the text with AI, set up an AI service in your
                 <Link
                     :href="editProfile()"
