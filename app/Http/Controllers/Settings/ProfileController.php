@@ -22,6 +22,11 @@ class ProfileController extends Controller
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'aiSettings' => [
+                'url' => $request->user()->ai_url,
+                'model' => $request->user()->ai_model,
+                'hasApiKey' => filled($request->user()->ai_api_key),
+            ],
         ]);
     }
 

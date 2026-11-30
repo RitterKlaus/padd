@@ -18,6 +18,7 @@ defineOptions({
 defineProps<{
     defaultTheme: string;
     themes: ThemeOption[];
+    canEnhance: boolean;
 }>();
 </script>
 
@@ -35,6 +36,7 @@ defineProps<{
             <HandoutFields
                 :theme="defaultTheme"
                 :themes="themes"
+                :can-enhance="canEnhance"
                 :errors="errors"
             />
 

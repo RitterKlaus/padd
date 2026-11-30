@@ -1,5 +1,16 @@
 <script setup lang="ts">
-import { ImageIcon, List, Minus, Trash2, Undo2 } from '@lucide/vue';
+import { Link, useHttp } from '@inertiajs/vue3';
+import {
+    Check,
+    ImageIcon,
+    List,
+    LoaderCircle,
+    Minus,
+    Sparkles,
+    Trash2,
+    Undo2,
+    X,
+} from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -13,6 +24,8 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { enhance } from '@/routes/handouts';
+import { edit as editProfile } from '@/routes/profile';
 import type { Handout, ThemeOption } from '@/types';
 
 const props = defineProps<{
@@ -20,6 +33,7 @@ const props = defineProps<{
     theme: string;
     themes: ThemeOption[];
     imageUrl?: string | null;
+    canEnhance: boolean;
     errors: Partial<Record<string, string>>;
 }>();
 
@@ -27,6 +41,34 @@ const selectedTheme = ref(props.theme);
 
 const MAX_BODY_LENGTH = 3000;
 const body = ref(props.handout?.body ?? '');
+
+const enhancement = useHttp<{ body: string }, { text: string }>({
+    body: '',
+});
+const enhancedBody = ref<string | null>(null);
+const enhancedBodyTooLong = computed(
+    () => (enhancedBody.value?.length ?? 0) > MAX_BODY_LENGTH,
+);
+
+const enhanceStarfleetStyle = () => {
+    enhancement.body = body.value;
+    enhancement.clearErrors();
+
+    void enhancement.post(enhance.url(), {
+        onSuccess: (response) => {
+            enhancedBody.value = response.text;
+        },
+    });
+};
+
+const useEnhancedBody = () => {
+    if (enhancedBody.value === null || enhancedBodyTooLong.value) {
+        return;
+    }
+
+    body.value = enhancedBody.value;
+    enhancedBody.value = null;
+};
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const imageSelected = ref(false);
@@ -155,7 +197,7 @@ const insertLine = (line: string) => {
 
         <div class="grid gap-2">
             <Label for="body">Text</Label>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
                 <Button
                     type="button"
                     variant="outline"
@@ -181,7 +223,31 @@ const insertLine = (line: string) => {
                 >
                     <ImageIcon /> Image
                 </Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    :disabled="
+                        !canEnhance || !body.trim() || enhancement.processing
+                    "
+                    @click="enhanceStarfleetStyle"
+                >
+                    <LoaderCircle
+                        v-if="enhancement.processing"
+                        class="animate-spin"
+                    />
+                    <Sparkles v-else />
+                    Enhance the Starfleet style
+                </Button>
             </div>
+            <p v-if="!canEnhance" class="text-sm text-muted-foreground">
+                To enhance the text with AI, set up an AI service in your
+                <Link
+                    :href="editProfile()"
+                    class="text-foreground underline underline-offset-4"
+                    >profile settings</Link
+                >.
+            </p>
             <Textarea
                 id="body"
                 v-model="body"
@@ -197,6 +263,42 @@ const insertLine = (line: string) => {
                 image, otherwise it is shown below the text.
             </p>
             <InputError :message="errors.body" />
+            <InputError :message="enhancement.errors.body" />
+        </div>
+
+        <div v-if="enhancedBody !== null" class="grid gap-2">
+            <Label for="enhanced-body">Enhanced text</Label>
+            <Textarea
+                id="enhanced-body"
+                v-model="enhancedBody"
+                rows="15"
+                aria-describedby="enhanced-body-hint"
+            />
+            <p id="enhanced-body-hint" class="text-sm text-muted-foreground">
+                Suggestion of the AI. You can change it before you use it.
+            </p>
+            <InputError
+                v-if="enhancedBodyTooLong"
+                message="The text is longer than 3000 characters. Please shorten it before you use it."
+            />
+            <div class="flex gap-2">
+                <Button
+                    type="button"
+                    size="sm"
+                    :disabled="enhancedBodyTooLong"
+                    @click="useEnhancedBody"
+                >
+                    <Check /> Use this text
+                </Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    @click="enhancedBody = null"
+                >
+                    <X /> Discard
+                </Button>
+            </div>
         </div>
 
         <div class="grid gap-2">

@@ -43,4 +43,16 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Indicate that the user has set up an AI service.
+     */
+    public function withAiSettings(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'ai_url' => 'https://ai.example.com/api/v1',
+            'ai_model' => 'example/model',
+            'ai_api_key' => 'secret-api-key',
+        ]);
+    }
 }

@@ -31,6 +31,7 @@ class HandoutController extends Controller
         return Inertia::render('handouts/Create', [
             'defaultTheme' => $request->user()->latestTheme(),
             'themes' => LcarsTheme::options(),
+            'canEnhance' => $request->user()->hasAiSettings(),
         ]);
     }
 
@@ -51,7 +52,7 @@ class HandoutController extends Controller
     /**
      * Show the form for editing the handout.
      */
-    public function edit(Handout $handout): Response
+    public function edit(Request $request, Handout $handout): Response
     {
         Gate::authorize('update', $handout);
 
@@ -61,6 +62,7 @@ class HandoutController extends Controller
                 ? null
                 : route('handouts.image', ['handout' => $handout, 'v' => $handout->imageVersion()], absolute: false),
             'themes' => LcarsTheme::options(),
+            'canEnhance' => $request->user()->hasAiSettings(),
         ]);
     }
 

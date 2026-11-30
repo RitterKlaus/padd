@@ -31,7 +31,8 @@ test('users can open the form for a new handout', function () {
         ->assertInertia(fn (Assert $page) => $page->component('handouts/Create')
             ->where('defaultTheme', 'classic')
             ->has('themes', 6)
-            ->where('themes.0', ['value' => 'classic', 'label' => 'Classic']));
+            ->where('themes.0', ['value' => 'classic', 'label' => 'Classic'])
+            ->where('canEnhance', false));
 });
 
 test('the design of the own handout created last is preselected', function () {
@@ -58,6 +59,17 @@ test('users can create a handout with the maximum lengths', function () {
     $this->assertDatabaseHas('handouts', ['user_id' => $user->id, ...$data]);
 });
 
+test('the text can be enhanced once the user has set up an AI service', function () {
+    $handout = Handout::factory()->for(User::factory()->withAiSettings())->create();
+
+    $this->actingAs($handout->user)
+        ->get(route('handouts.create'))
+        ->assertInertia(fn (Assert $page) => $page->where('canEnhance', true));
+
+    $this->get(route('handouts.edit', $handout))
+        ->assertInertia(fn (Assert $page) => $page->where('canEnhance', true));
+});
+
 test('users can edit their own handout', function () {
     $handout = Handout::factory()->create();
 
@@ -66,7 +78,8 @@ test('users can edit their own handout', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('handouts/Edit')
             ->where('handout', [...$handout->only(['id', 'title', 'body']), 'theme' => 'classic'])
-            ->has('themes', 6));
+            ->has('themes', 6)
+            ->where('canEnhance', false));
 
     $this->patch(route('handouts.update', $handout), ['title' => 'New title', 'body' => 'New text', 'theme' => 'picard'])
         ->assertSessionHasNoErrors()

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import AiSettingsController from '@/actions/App/Http/Controllers/Settings/AiSettingsController';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
@@ -23,8 +24,21 @@ defineOptions({
     },
 });
 
+const props = defineProps<{
+    aiSettings: {
+        url: string | null;
+        model: string | null;
+        hasApiKey: boolean;
+    };
+}>();
+
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const AI_URL_PLACEHOLDER = 'https://openrouter.ai/api/v1';
+const removeApiKey = ref(false);
+const resetRemoveApiKey = () => {
+    removeApiKey.value = false;
+};
 </script>
 
 <template>
@@ -95,6 +109,99 @@ const user = computed(() => page.props.auth.user);
 
             <div class="flex items-center gap-4">
                 <Button :disabled="processing" data-test="update-profile-button"
+                    >Save</Button
+                >
+            </div>
+        </Form>
+    </div>
+
+    <div class="flex flex-col space-y-6">
+        <Heading
+            variant="small"
+            title="AI assistant"
+            description="Connect an OpenAI-compatible service such as OpenRouter to enhance your handout texts"
+        />
+
+        <Form
+            v-bind="AiSettingsController.update.form()"
+            class="space-y-6"
+            :options="{ preserveScroll: true }"
+            :reset-on-success="['ai_api_key']"
+            @success="resetRemoveApiKey"
+            v-slot="{ errors, processing }"
+        >
+            <div class="grid gap-2">
+                <Label for="ai_url">URL</Label>
+                <Input
+                    id="ai_url"
+                    type="url"
+                    class="mt-1 block w-full"
+                    name="ai_url"
+                    :default-value="props.aiSettings.url ?? ''"
+                    :placeholder="AI_URL_PLACEHOLDER"
+                />
+                <InputError class="mt-2" :message="errors.ai_url" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="ai_model">Model</Label>
+                <Input
+                    id="ai_model"
+                    class="mt-1 block w-full"
+                    name="ai_model"
+                    :default-value="props.aiSettings.model ?? ''"
+                    placeholder="openai/gpt-4o-mini"
+                />
+                <InputError class="mt-2" :message="errors.ai_model" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="ai_api_key">API key</Label>
+                <Input
+                    id="ai_api_key"
+                    type="password"
+                    class="mt-1 block w-full"
+                    name="ai_api_key"
+                    autocomplete="off"
+                    :disabled="removeApiKey"
+                    :placeholder="
+                        props.aiSettings.hasApiKey
+                            ? 'Leave empty to keep the saved key'
+                            : 'API key'
+                    "
+                    aria-describedby="ai_api_key-hint"
+                />
+                <input
+                    type="hidden"
+                    name="remove_ai_api_key"
+                    :value="removeApiKey ? 1 : 0"
+                />
+                <p id="ai_api_key-hint" class="text-sm text-muted-foreground">
+                    The key is stored encrypted and never shown again.
+                    <template v-if="props.aiSettings.hasApiKey">
+                        <template v-if="removeApiKey">
+                            The saved key will be deleted when you save.
+                        </template>
+                        <template v-else>A key is saved.</template>
+                    </template>
+                </p>
+                <Button
+                    v-if="props.aiSettings.hasApiKey"
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    class="justify-self-start"
+                    @click="removeApiKey = !removeApiKey"
+                >
+                    {{ removeApiKey ? 'Keep saved key' : 'Delete saved key' }}
+                </Button>
+                <InputError class="mt-2" :message="errors.ai_api_key" />
+            </div>
+
+            <div class="flex items-center gap-4">
+                <Button
+                    :disabled="processing"
+                    data-test="update-ai-settings-button"
                     >Save</Button
                 >
             </div>

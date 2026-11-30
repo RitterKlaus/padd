@@ -24,12 +24,15 @@ use Illuminate\Support\Str;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $padd_token
+ * @property string|null $ai_url
+ * @property string|null $ai_model
+ * @property string|null $ai_api_key
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'padd_token', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'padd_token', 'ai_api_key', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -79,6 +82,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Determine whether the user has set up an AI service.
+     */
+    public function hasAiSettings(): bool
+    {
+        return filled($this->ai_url) && filled($this->ai_model) && filled($this->ai_api_key);
+    }
+
+    /**
      * Get the handouts owned by the user.
      *
      * @return HasMany<Handout, $this>
@@ -108,6 +119,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'ai_api_key' => 'encrypted',
         ];
     }
 }

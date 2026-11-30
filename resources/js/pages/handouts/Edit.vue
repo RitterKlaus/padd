@@ -19,6 +19,7 @@ defineProps<{
     handout: Pick<Handout, 'id' | 'title' | 'body' | 'theme'>;
     imageUrl: string | null;
     themes: ThemeOption[];
+    canEnhance: boolean;
 }>();
 </script>
 
@@ -41,6 +42,7 @@ defineProps<{
                 :image-url="imageUrl"
                 :theme="handout.theme"
                 :themes="themes"
+                :can-enhance="canEnhance"
                 :errors="errors"
             />
 

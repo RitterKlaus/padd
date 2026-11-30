@@ -4,6 +4,7 @@ use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HandoutActivationController;
 use App\Http\Controllers\HandoutController;
+use App\Http\Controllers\HandoutEnhancementController;
 use App\Http\Controllers\HandoutImageController;
 use App\Http\Controllers\PaddController;
 use App\Http\Controllers\StarshipController;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::inertia('documentation', 'Documentation')->name('documentation');
 
+    Route::post('handouts/enhance', HandoutEnhancementController::class)->middleware('throttle:10,1')->name('handouts.enhance');
     Route::resource('handouts', HandoutController::class)->except('show');
     Route::resource('starships', StarshipController::class)->except('show');
     Route::put('starships/{starship}/visibility', [StarshipVisibilityController::class, 'update'])->name('starships.visibility.update');
