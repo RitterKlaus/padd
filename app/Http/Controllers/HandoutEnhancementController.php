@@ -25,13 +25,13 @@ class HandoutEnhancementController extends Controller
         }
 
         try {
-            $text = $enhancer->enhance($user, $request->validated('body'));
+            $enhancement = $enhancer->enhance($user, $request->validated('body'));
         } catch (AiServiceException $exception) {
             throw ValidationException::withMessages(['body' => $exception->getMessage()]);
         }
 
         $usageReader->forget($user);
 
-        return response()->json(['text' => $text]);
+        return response()->json($enhancement);
     }
 }

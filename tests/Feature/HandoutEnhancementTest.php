@@ -21,7 +21,7 @@ test('the text is enhanced by the AI service of the user', function () {
     $this->actingAs(User::factory()->withAiSettings()->create())
         ->postJson(route('handouts.enhance'), ['body' => 'We arrived.'])
         ->assertOk()
-        ->assertExactJson(['text' => "Captain's log, stardate 47634.4."]);
+        ->assertExactJson(['text' => "Captain's log, stardate 47634.4.", 'model' => 'example/model']);
 
     Http::assertSent(fn (Request $request) => $request->url() === COMPLETIONS_URL
         && $request->hasHeader('Authorization', 'Bearer secret-api-key')
@@ -30,6 +30,46 @@ test('the text is enhanced by the AI service of the user', function () {
             ['role' => 'system', 'content' => StarfleetStyleEnhancer::PROMPT],
             ['role' => 'user', 'content' => 'We arrived.'],
         ]);
+});
+
+test('the next model is tried when a model is out of credits or rate limited', function () {
+    Http::preventStrayRequests();
+    Http::fake([COMPLETIONS_URL => fn (Request $request) => match ($request['model']) {
+        'first/model' => Http::response(['error' => 'Insufficient credits'], 402),
+        'second/model' => Http::response(['error' => 'Rate limited'], 429),
+        'third/model' => Http::response(['choices' => [['message' => ['content' => 'Enhanced']]]]),
+    }]);
+
+    $this->actingAs(User::factory()->withAiSettings()->create(['ai_model' => 'first/model, second/model, third/model']))
+        ->postJson(route('handouts.enhance'), ['body' => 'We arrived.'])
+        ->assertOk()
+        ->assertExactJson(['text' => 'Enhanced', 'model' => 'third/model']);
+
+    Http::assertSentCount(3);
+});
+
+test('users are told when none of their models is available', function () {
+    Http::preventStrayRequests();
+    Http::fake([COMPLETIONS_URL => Http::response(['error' => 'Rate limited'], 429)]);
+
+    $this->actingAs(User::factory()->withAiSettings()->create(['ai_model' => 'first/model, second/model']))
+        ->postJson(route('handouts.enhance'), ['body' => 'We arrived.'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['body' => 'None of your models is available at the moment. They are out of credits or rate limited.']);
+
+    Http::assertSentCount(2);
+});
+
+test('other errors do not try the next model', function () {
+    Http::preventStrayRequests();
+    Http::fake([COMPLETIONS_URL => Http::response(['error' => 'Server error'], 500)]);
+
+    $this->actingAs(User::factory()->withAiSettings()->create(['ai_model' => 'first/model, second/model']))
+        ->postJson(route('handouts.enhance'), ['body' => 'We arrived.'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['body' => 'The AI service answered with error 500.']);
+
+    Http::assertSentCount(1);
 });
 
 test('a successful enhancement refreshes the cached usage', function () {

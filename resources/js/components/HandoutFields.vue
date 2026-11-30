@@ -46,10 +46,11 @@ const selectedTheme = ref(props.theme);
 const MAX_BODY_LENGTH = 3000;
 const body = ref(props.handout?.body ?? '');
 
-const enhancement = useHttp<{ body: string }, { text: string }>({
+const enhancement = useHttp<{ body: string }, { text: string; model: string }>({
     body: '',
 });
 const enhancedBody = ref<string | null>(null);
+const enhancedByModel = ref<string | null>(null);
 const enhancedBodyTooLong = computed(
     () => (enhancedBody.value?.length ?? 0) > MAX_BODY_LENGTH,
 );
@@ -82,6 +83,7 @@ const enhanceStarfleetStyle = () => {
     void enhancement.post(enhance.url(), {
         onSuccess: (response) => {
             enhancedBody.value = response.text;
+            enhancedByModel.value = response.model;
             loadUsage();
         },
     });
@@ -305,7 +307,8 @@ const insertLine = (line: string) => {
                 aria-describedby="enhanced-body-hint"
             />
             <p id="enhanced-body-hint" class="text-sm text-muted-foreground">
-                Suggestion of the AI. You can change it before you use it.
+                Suggestion of {{ enhancedByModel }}. You can change it before
+                you use it.
             </p>
             <InputError
                 v-if="enhancedBodyTooLong"

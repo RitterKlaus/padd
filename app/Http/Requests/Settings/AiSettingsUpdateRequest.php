@@ -2,11 +2,24 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AiSettingsUpdateRequest extends FormRequest
 {
+    /**
+     * Normalize the comma-separated models to "first, second".
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('ai_model'))) {
+            $models = User::splitAiModels($this->input('ai_model'));
+
+            $this->merge(['ai_model' => $models === [] ? null : implode(', ', $models)]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

@@ -144,14 +144,19 @@ const resetRemoveApiKey = () => {
             </div>
 
             <div class="grid gap-2">
-                <Label for="ai_model">Model</Label>
+                <Label for="ai_model">Models</Label>
                 <Input
                     id="ai_model"
                     class="mt-1 block w-full"
                     name="ai_model"
                     :default-value="props.aiSettings.model ?? ''"
-                    placeholder="openai/gpt-4o-mini"
+                    placeholder="openai/gpt-4o-mini, meta-llama/llama-3.3-70b-instruct:free"
+                    aria-describedby="ai_model-hint"
                 />
+                <p id="ai_model-hint" class="text-sm text-muted-foreground">
+                    Separate several models with commas. If a model is out of
+                    credits or rate limited, the next one is tried.
+                </p>
                 <InputError class="mt-2" :message="errors.ai_model" />
             </div>
 

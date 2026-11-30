@@ -41,7 +41,7 @@ test('free models show the free requests left today', function () {
     Http::preventStrayRequests();
     Http::fake([KEY_URL => Http::response(openRouterKey())]);
 
-    $this->actingAs(User::factory()->withAiSettings()->create(['ai_model' => 'example/model:free']))
+    $this->actingAs(User::factory()->withAiSettings()->create(['ai_model' => 'example/model:free, paid/model']))
         ->getJson(route('handouts.enhance.usage'))
         ->assertExactJson(['usage' => [
             'kind' => 'requests', 'used' => 12, 'limit' => 50, 'remaining' => 38, 'resetsAt' => null,

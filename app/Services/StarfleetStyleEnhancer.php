@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\AiServiceException;
 use App\Models\User;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 class StarfleetStyleEnhancer
@@ -24,18 +25,58 @@ class StarfleetStyleEnhancer
         PROMPT;
 
     /**
+     * The status codes after which the next model is tried: out of credits and rate limited.
+     */
+    private const RETRYABLE_STATUSES = [402, 429];
+
+    /**
      * Rewrite the text in the style of Starfleet with the user's AI service.
+     *
+     * The models are tried in the given order. When a model is out of credits
+     * or rate limited, the next one is tried.
+     *
+     * @return array{text: string, model: string}
      *
      * @throws AiServiceException
      */
-    public function enhance(User $user, string $text): string
+    public function enhance(User $user, string $text): array
+    {
+        foreach ($user->aiModels() as $model) {
+            $response = $this->request($user, $model, $text);
+
+            if (in_array($response->status(), self::RETRYABLE_STATUSES, true)) {
+                continue;
+            }
+
+            if ($response->failed()) {
+                throw new AiServiceException(__('The AI service answered with error :status.', ['status' => $response->status()]));
+            }
+
+            $enhancedText = trim((string) $response->json('choices.0.message.content'));
+
+            if ($enhancedText === '') {
+                throw new AiServiceException(__('The AI service did not return any text.'));
+            }
+
+            return ['text' => $enhancedText, 'model' => $model];
+        }
+
+        throw new AiServiceException(__('None of your models is available at the moment. They are out of credits or rate limited.'));
+    }
+
+    /**
+     * Send the text to one model of the AI service.
+     *
+     * @throws AiServiceException
+     */
+    private function request(User $user, string $model, string $text): Response
     {
         try {
-            $response = Http::withToken($user->ai_api_key)
+            return Http::withToken($user->ai_api_key)
                 ->acceptJson()
                 ->timeout(60)
                 ->post(rtrim($user->ai_url, '/').'/chat/completions', [
-                    'model' => $user->ai_model,
+                    'model' => $model,
                     'messages' => [
                         ['role' => 'system', 'content' => self::PROMPT],
                         ['role' => 'user', 'content' => $text],
@@ -44,17 +85,5 @@ class StarfleetStyleEnhancer
         } catch (ConnectionException $exception) {
             throw new AiServiceException(__('The AI service could not be reached.'), previous: $exception);
         }
-
-        if ($response->failed()) {
-            throw new AiServiceException(__('The AI service answered with error :status.', ['status' => $response->status()]));
-        }
-
-        $enhancedText = trim((string) $response->json('choices.0.message.content'));
-
-        if ($enhancedText === '') {
-            throw new AiServiceException(__('The AI service did not return any text.'));
-        }
-
-        return $enhancedText;
     }
 }

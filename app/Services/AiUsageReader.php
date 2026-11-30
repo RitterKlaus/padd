@@ -19,6 +19,7 @@ class AiUsageReader
      * Read how much of the user's AI quota is left, if the service reports a limit.
      *
      * Only OpenRouter reports a quota (GET /key). Other services return null.
+     * The free requests are shown when the first model is a free one.
      *
      * @return array{kind: 'requests'|'credits', used: float, limit: float, remaining: float, resetsAt: string|null}|null
      */
@@ -67,7 +68,7 @@ class AiUsageReader
 
         $freeRequests = $key['free_model_daily_requests'] ?? null;
 
-        if (Str::endsWith($user->ai_model, ':free') && $this->hasNumbers($freeRequests, ['used', 'limit', 'remaining'])) {
+        if (Str::endsWith($user->aiModels()[0], ':free') && $this->hasNumbers($freeRequests, ['used', 'limit', 'remaining'])) {
             return $this->usage('requests', $freeRequests['used'], $freeRequests['limit'], $freeRequests['remaining'], null);
         }
 

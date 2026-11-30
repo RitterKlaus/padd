@@ -29,6 +29,17 @@ test('users can save the AI settings with an encrypted API key', function () {
         ->not->toContain('sk-or-secret');
 });
 
+test('several models are saved as a clean comma-separated list', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('ai-settings.update'), ['ai_model' => ' openai/gpt-4o ,, meta-llama/llama-3.3-70b-instruct:free, '])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->ai_model)->toBe('openai/gpt-4o, meta-llama/llama-3.3-70b-instruct:free')
+        ->and($user->aiModels())->toBe(['openai/gpt-4o', 'meta-llama/llama-3.3-70b-instruct:free']);
+});
+
 test('an empty API key keeps the saved key', function () {
     $user = User::factory()->withAiSettings()->create();
 

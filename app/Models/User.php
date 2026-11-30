@@ -86,7 +86,30 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function hasAiSettings(): bool
     {
-        return filled($this->ai_url) && filled($this->ai_model) && filled($this->ai_api_key);
+        return filled($this->ai_url) && $this->aiModels() !== [] && filled($this->ai_api_key);
+    }
+
+    /**
+     * Get the AI models in the order they are tried.
+     *
+     * @return list<string>
+     */
+    public function aiModels(): array
+    {
+        return self::splitAiModels($this->ai_model);
+    }
+
+    /**
+     * Split a comma-separated list of AI models.
+     *
+     * @return list<string>
+     */
+    public static function splitAiModels(?string $models): array
+    {
+        return array_values(array_filter(
+            array_map(trim(...), explode(',', (string) $models)),
+            fn (string $model): bool => $model !== '',
+        ));
     }
 
     /**
