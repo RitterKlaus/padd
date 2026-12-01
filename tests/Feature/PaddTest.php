@@ -216,7 +216,7 @@ test('the starship list shows a hint without starships', function () {
         ->assertDontSee('<div class="buttons">', false);
 });
 
-test('the details of a starship are shown as buttons', function () {
+test('the details of a starship are shown as LCARS stats', function () {
     $starship = Starship::factory()->create([
         'name' => 'U.S.S. Enterprise', 'space_frame' => 'Constitution',
         'engines' => 10, 'communications' => 7, 'command' => 3, 'medicine' => 0,
@@ -228,9 +228,9 @@ test('the details of a starship are shown as buttons', function () {
         ->assertSeeInOrder([
             '<h1>U.S.S. Enterprise</h1>',
             '<p>Space frame: Constitution</p>',
-            "<div class=\"lcars-text-bar\">\n<h4>Systems</h4>\n</div>", '<button type="button" class="stat-high">Engines 10</button>', '>Weapons ', 'flex-basis: 100%', '>Structure ', '<button type="button" class="stat-medium">Communications 7</button>',
-            "<div class=\"lcars-text-bar\">\n<h4>Departments</h4>\n</div>", '<button type="button" class="stat-medium">Command 3</button>', 'flex-basis: 100%', '<button type="button" class="stat-low">Medicine 0</button>',
-            "<div class=\"lcars-text-bar\">\n<h4>Structure</h4>\n</div>", '<button type="button">Power 12</button>', '<button type="button">Scale 4</button>', 'flex-basis: 100%', '<button type="button">Shields 9</button>', '<button type="button">Resistance 5</button>',
+            "<div class=\"lcars-text-bar\">\n<h4>Systems</h4>\n</div>", '<div class="stats">', '<div class="stat stat-high"><span>Engines</span><span>10</span></div>', '<span>Weapons</span>', '<span>Structure</span>', '<div class="stat stat-medium"><span>Communications</span><span>07</span></div>',
+            "<div class=\"lcars-text-bar\">\n<h4>Departments</h4>\n</div>", '<div class="stat stat-medium"><span>Command</span><span>03</span></div>', '<div class="stat stat-low"><span>Medicine</span><span>00</span></div>',
+            "<div class=\"lcars-text-bar\">\n<h4>Structure</h4>\n</div>", '<div class="stat"><span>Power</span><span>12</span></div>', '<div class="stat"><span>Scale</span><span>04</span></div>', '<div></div>', '<div class="stat"><span>Shields</span><span>09</span></div>', '<div class="stat"><span>Resistance</span><span>05</span></div>', '<div></div>',
         ], false);
 });
 
@@ -266,5 +266,5 @@ test('text bar headings are not moved up in browsers that support text-box', fun
 test('the value levels use the colors of the design', function () {
     $this->get(route('padd.show', User::factory()->create()->padd_token))
         ->assertOk()
-        ->assertSee('.buttons button.stat-low { background-color: var(--lilac); } .buttons button.stat-medium { background-color: var(--african-violet); } .buttons button.stat-high { background-color: var(--almond-creme); }', false);
+        ->assertSee('.stat.stat-low span { background-color: var(--lilac); } .stat.stat-medium span { background-color: var(--african-violet); } .stat.stat-high span { background-color: var(--almond-creme); }', false);
 });

@@ -59,10 +59,15 @@ class LcarsRenderer
         $colors = $theme->statColors();
         $rules = [
             '@supports (text-box: trim-both cap alphabetic) { .lcars-text-bar h2, .lcars-text-bar h3, .lcars-text-bar h4, .lcars-text-bar span { position: static; } }',
+            '.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1rem; margin-block: 1rem 2rem; }',
+            '.stat { display: flex; gap: 4px; height: 2.25rem; font-size: 1.25rem; font-weight: bold; line-height: 1; text-transform: uppercase; color: black; }',
+            '.stat span { display: flex; align-items: center; background-color: var(--button-color, var('.$colors['medium'].')); }',
+            '.stat span:first-child { flex: 1; min-width: 0; justify-content: flex-end; overflow: hidden; padding-inline: 1rem 0.5rem; border-radius: 100vmax 0 0 100vmax; white-space: nowrap; }',
+            '.stat span:last-child { justify-content: center; min-width: 2.75rem; padding-inline: 0.4rem 0.75rem; border-radius: 0 100vmax 100vmax 0; }',
         ];
 
         foreach ([StatLevel::Low->cssClass() => $colors['low'], StatLevel::Medium->cssClass() => $colors['medium'], StatLevel::High->cssClass() => $colors['high']] as $class => $color) {
-            $rules[] = ".buttons button.{$class} { background-color: var({$color}); }";
+            $rules[] = ".stat.{$class} span { background-color: var({$color}); }";
         }
 
         return '<style>'.implode(' ', $rules).'</style>';

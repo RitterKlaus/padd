@@ -4,14 +4,14 @@
 <div class="lcars-text-bar">
 <h4>{{ $heading }}</h4>
 </div>
-<div class="buttons">
+<div class="stats">
 @foreach ($rows as $row)
-@if (! $loop->first)
-<div style="flex-basis: 100%; height: 0"></div>
-@endif
 @foreach ($row as $stat)
-<button type="button"@if ($level = $starship->statLevel($stat)) class="{{ $level->cssClass() }}"@endif>{{ ucfirst($stat) }} {{ $starship->{$stat} }}</button>
+<div class="stat{{ ($level = $starship->statLevel($stat)) ? ' '.$level->cssClass() : '' }}"><span>{{ ucfirst($stat) }}</span><span>{{ str_pad((string) $starship->{$stat}, 2, '0', STR_PAD_LEFT) }}</span></div>
 @endforeach
+@for ($i = count($row); $i < 3; $i++)
+<div></div>
+@endfor
 @endforeach
 </div>
 @endforeach
