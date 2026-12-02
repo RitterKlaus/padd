@@ -59,6 +59,7 @@ class LcarsRenderer
         $colors = $theme->statColors();
         $rules = [
             '@supports (text-box: trim-both cap alphabetic) { .lcars-text-bar h2, .lcars-text-bar h3, .lcars-text-bar h4, .lcars-text-bar span { position: static; } }',
+            '.space-frame { text-align: right; font-size: 1.5rem; }',
             '.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1rem; margin-block: 1rem 2rem; }',
             '.stat { display: flex; gap: 4px; height: 2.25rem; font-size: 1.25rem; font-weight: bold; line-height: 1; text-transform: uppercase; color: black; }',
             '.stat span { display: flex; align-items: center; background-color: var(--button-color, var('.$colors['medium'].')); }',

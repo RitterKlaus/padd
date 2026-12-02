@@ -1,5 +1,5 @@
 <h1>{{ $starship->name }}</h1>
-<p>Space frame: {{ $starship->space_frame }}</p>
+<p class="space-frame">{{ $starship->space_frame }}</p>
 @foreach ($groups as $heading => $rows)
 <div class="lcars-text-bar">
 <h4>{{ $heading }}</h4>
