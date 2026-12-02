@@ -15,3 +15,12 @@
 @endforeach
 </div>
 @endforeach
+<table class="details">
+@foreach ($details as $row)
+<tr>
+@foreach ($row as $stat)
+<th>{{ ucfirst($stat) }}:</th><td>{{ $starship->{$stat} }}</td>
+@endforeach
+</tr>
+@endforeach
+</table>

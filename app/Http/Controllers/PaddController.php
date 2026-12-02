@@ -63,8 +63,8 @@ class PaddController extends Controller
             'groups' => [
                 'Systems' => array_chunk(Starship::SYSTEMS, 3),
                 'Departments' => array_chunk(Starship::DEPARTMENTS, 3),
-                'Structure' => [['power', 'scale'], ['shields', 'resistance']],
             ],
+            'details' => [['power', 'scale'], ['shields', 'resistance']],
         ])->render());
     }
 

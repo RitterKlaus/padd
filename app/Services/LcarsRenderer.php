@@ -65,6 +65,10 @@ class LcarsRenderer
             '.stat span { display: flex; align-items: center; background-color: var(--button-color, var('.$colors['medium'].')); }',
             '.stat span:first-child { flex: 1; min-width: 0; justify-content: flex-end; overflow: hidden; padding-inline: 1rem 0.5rem; border-radius: 100vmax 0 0 100vmax; white-space: nowrap; }',
             '.stat span:last-child { justify-content: center; min-width: 2.75rem; padding-inline: 0.4rem 0.75rem; border-radius: 0 100vmax 100vmax 0; }',
+            '.details { border-collapse: collapse; font-size: 1.25rem; line-height: 1.4; }',
+            '.details th, .details td { padding: 0; text-align: left; border: 0; background: none; }',
+            '.details th { padding-right: 0.4rem; font-weight: bold; text-transform: uppercase; color: var(--lcars-bar-color, var(--primary-gray)); }',
+            '.details td { padding-right: 3rem; color: white; }',
         ];
 
         foreach ([StatLevel::Low->cssClass() => $colors['low'], StatLevel::Medium->cssClass() => $colors['medium'], StatLevel::High->cssClass() => $colors['high']] as $class => $color) {

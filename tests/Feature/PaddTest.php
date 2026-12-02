@@ -230,8 +230,9 @@ test('the details of a starship are shown as LCARS stats', function () {
             '<p class="space-frame">Constitution</p>',
             "<div class=\"lcars-text-bar\">\n<h4>Systems</h4>\n</div>", '<div class="stats">', '<div class="stat stat-high"><span>Engines</span><span>10</span></div>', '<span>Weapons</span>', '<span>Structure</span>', '<div class="stat stat-medium"><span>Communications</span><span>07</span></div>',
             "<div class=\"lcars-text-bar\">\n<h4>Departments</h4>\n</div>", '<div class="stat stat-medium"><span>Command</span><span>03</span></div>', '<div class="stat stat-low"><span>Medicine</span><span>00</span></div>',
-            "<div class=\"lcars-text-bar\">\n<h4>Structure</h4>\n</div>", '<div class="stat"><span>Power</span><span>12</span></div>', '<div class="stat"><span>Scale</span><span>04</span></div>', '<div></div>', '<div class="stat"><span>Shields</span><span>09</span></div>', '<div class="stat"><span>Resistance</span><span>05</span></div>', '<div></div>',
-        ], false);
+            '<table class="details">', '<tr>', '<th>Power:</th><td>12</td>', '<th>Scale:</th><td>4</td>', '</tr>', '<tr>', '<th>Shields:</th><td>9</td>', '<th>Resistance:</th><td>5</td>', '</tr>', '</table>',
+        ], false)
+        ->assertDontSee('<h4>Structure</h4>', false);
 });
 
 test('starships of other users are not found on the PADD', function () {
