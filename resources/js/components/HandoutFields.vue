@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, useHttp } from "@inertiajs/vue3";
+import { Link, useHttp } from '@inertiajs/vue3';
 import {
     Check,
     ClipboardPaste,
@@ -11,30 +11,30 @@ import {
     Trash2,
     Undo2,
     X,
-} from "@lucide/vue";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import AiUsageBar from "@/components/AiUsageBar.vue";
-import type { AiUsage } from "@/components/AiUsageBar.vue";
-import InputError from "@/components/InputError.vue";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from '@lucide/vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import AiUsageBar from '@/components/AiUsageBar.vue';
+import type { AiUsage } from '@/components/AiUsageBar.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
-import { enhance } from "@/routes/handouts";
-import { usage as enhancementUsage } from "@/routes/handouts/enhance";
-import { edit as editProfile } from "@/routes/profile";
-import type { Handout, ThemeOption } from "@/types";
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { enhance } from '@/routes/handouts';
+import { usage as enhancementUsage } from '@/routes/handouts/enhance';
+import { edit as editProfile } from '@/routes/profile';
+import type { Handout, ThemeOption } from '@/types';
 
 const props = defineProps<{
-    handout?: Pick<Handout, "title" | "body">;
+    handout?: Pick<Handout, 'title' | 'body'>;
     theme: string;
     themes: ThemeOption[];
     imageUrl?: string | null;
@@ -45,10 +45,10 @@ const props = defineProps<{
 const selectedTheme = ref(props.theme);
 
 const MAX_BODY_LENGTH = 3000;
-const body = ref(props.handout?.body ?? "");
+const body = ref(props.handout?.body ?? '');
 
 const enhancement = useHttp<{ body: string }, { text: string; model: string }>({
-    body: "",
+    body: '',
 });
 const enhancedBody = ref<string | null>(null);
 const enhancedByModel = ref<string | null>(null);
@@ -101,9 +101,9 @@ const useEnhancedBody = () => {
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const IMAGE_EXTENSIONS: Record<string, string> = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp",
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
 };
 const imageInput = ref<HTMLInputElement | null>(null);
 const imageSelected = ref(false);
@@ -111,7 +111,7 @@ const imageRemoved = ref(false);
 const imageError = ref<string | null>(null);
 const imagePreviewUrl = ref<string | null>(null);
 const canReadClipboard =
-    typeof navigator !== "undefined" && !!navigator.clipboard?.read;
+    typeof navigator !== 'undefined' && !!navigator.clipboard?.read;
 const hasImage = computed(
     () => imageSelected.value || (!!props.imageUrl && !imageRemoved.value),
 );
@@ -129,11 +129,11 @@ const onImageChange = (event: Event) => {
     const tooLarge = (input.files?.[0]?.size ?? 0) > MAX_IMAGE_SIZE;
 
     imageError.value = tooLarge
-        ? "The image must not be larger than 2 MB."
+        ? 'The image must not be larger than 2 MB.'
         : null;
 
     if (tooLarge) {
-        input.value = "";
+        input.value = '';
     }
 
     imageSelected.value = !!input.files?.length;
@@ -145,13 +145,13 @@ const usePastedImage = async (image: Blob) => {
 
     if (!extension) {
         imageError.value =
-            "The image in the clipboard must be a JPG, PNG or WebP.";
+            'The image in the clipboard must be a JPG, PNG or WebP.';
 
         return;
     }
 
     if (image.size > MAX_IMAGE_SIZE) {
-        imageError.value = "The image must not be larger than 2 MB.";
+        imageError.value = 'The image must not be larger than 2 MB.';
 
         return;
     }
@@ -174,18 +174,18 @@ const usePastedImage = async (image: Blob) => {
 
 const isTextField = (target: EventTarget | null) =>
     target instanceof HTMLTextAreaElement ||
-    (target instanceof HTMLInputElement && target.type !== "file") ||
+    (target instanceof HTMLInputElement && target.type !== 'file') ||
     (target instanceof HTMLElement && target.isContentEditable);
 
 const onPaste = (event: ClipboardEvent) => {
     const data = event.clipboardData;
     const image = Array.from(data?.files ?? []).find((file) =>
-        file.type.startsWith("image/"),
+        file.type.startsWith('image/'),
     );
 
     if (
         !image ||
-        (isTextField(event.target) && data?.types.includes("text/plain"))
+        (isTextField(event.target) && data?.types.includes('text/plain'))
     ) {
         return;
     }
@@ -198,7 +198,7 @@ const pasteImageFromClipboard = async () => {
     try {
         for (const item of await navigator.clipboard.read()) {
             const type = item.types.find((itemType) =>
-                itemType.startsWith("image/"),
+                itemType.startsWith('image/'),
             );
 
             if (type) {
@@ -208,22 +208,22 @@ const pasteImageFromClipboard = async () => {
             }
         }
 
-        imageError.value = "The clipboard does not contain an image.";
+        imageError.value = 'The clipboard does not contain an image.';
     } catch {
         imageError.value =
-            "The clipboard could not be read. Press Ctrl+V to paste the image.";
+            'The clipboard could not be read. Press Ctrl+V to paste the image.';
     }
 };
 
-onMounted(() => document.addEventListener("paste", onPaste));
+onMounted(() => document.addEventListener('paste', onPaste));
 
 onBeforeUnmount(() => {
-    document.removeEventListener("paste", onPaste);
+    document.removeEventListener('paste', onPaste);
     showImagePreview(null);
 });
 
 const textarea = () =>
-    document.getElementById("body") as HTMLTextAreaElement | null;
+    document.getElementById('body') as HTMLTextAreaElement | null;
 
 const replaceText = async (
     start: number,
@@ -256,14 +256,14 @@ const insertList = () => {
 
     const { selectionStart, selectionEnd } = element;
     const text = body.value;
-    const start = text.slice(0, selectionStart).lastIndexOf("\n") + 1;
+    const start = text.slice(0, selectionStart).lastIndexOf('\n') + 1;
     const lastSelected =
-        selectionEnd > selectionStart && text[selectionEnd - 1] === "\n"
+        selectionEnd > selectionStart && text[selectionEnd - 1] === '\n'
             ? selectionEnd - 1
             : selectionEnd;
-    const lineEnd = text.indexOf("\n", lastSelected);
+    const lineEnd = text.indexOf('\n', lastSelected);
     const end = lineEnd === -1 ? text.length : lineEnd;
-    const lines = text.slice(start, end).split("\n");
+    const lines = text.slice(start, end).split('\n');
 
     const replacement = lines
         .map((line) =>
@@ -271,7 +271,7 @@ const insertList = () => {
                 ? line
                 : `- ${line}`,
         )
-        .join("\n");
+        .join('\n');
 
     void replaceText(start, end, replacement, lines.length > 1);
 };
@@ -286,8 +286,8 @@ const insertLine = (line: string) => {
     const { selectionEnd } = element;
     const before = body.value.slice(0, selectionEnd);
     const after = body.value.slice(selectionEnd);
-    const prefix = before === "" || before.endsWith("\n") ? "" : "\n";
-    const suffix = after.startsWith("\n") ? "" : "\n";
+    const prefix = before === '' || before.endsWith('\n') ? '' : '\n';
+    const suffix = after.startsWith('\n') ? '' : '\n';
 
     void replaceText(selectionEnd, selectionEnd, `${prefix}${line}${suffix}`);
 };
