@@ -170,21 +170,30 @@ const sections = [
                         login is required, so share it only with your players.
                     </li>
                     <li>
-                        Select the eye icon next to a handout to show it. It
-                        replaces the previous one within a few seconds. Select
-                        the icon again to hide the handout.
+                        Turn on the switch next to a handout to list it on the
+                        PADD. If only one handout is listed, the PADD shows it
+                        directly; if several are listed, it shows a button for
+                        each of them.
+                    </li>
+                    <li>
+                        Select the cast icon next to a handout to show it
+                        actively. Within a few seconds, every PADD switches to
+                        this handout, even if it is not listed. Only one handout
+                        can be shown actively; select the icon again to stop.
                     </li>
                 </ol>
                 <p>
-                    If no handout is shown, the PADD displays "Standby". Changes
-                    to the shown handout appear automatically as well.
+                    If no handout is listed or shown actively, the PADD displays
+                    "Standby". Changes to the handouts in the briefing appear
+                    automatically as well.
                 </p>
                 <p>
                     The "Briefing" button at the top of the PADD always leads
-                    back to the shown handout. The "Starships" button next to it
-                    shows a button for each of your starships; select one to see
-                    its stats. When you show another handout, the PADD switches
-                    back to the briefing. The Picard design has neither button.
+                    back to the actively shown handout or the listed handouts.
+                    The "Starships" button next to it shows a button for each of
+                    your starships; select one to see its stats. When the
+                    briefing changes, the PADD switches back to it. The Picard
+                    design has neither button.
                 </p>
             </section>
 

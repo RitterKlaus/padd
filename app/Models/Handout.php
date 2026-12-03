@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @property LcarsTheme $theme
  * @property string|null $image_path
  * @property bool $is_active
+ * @property bool $is_visible
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -169,6 +170,7 @@ class Handout extends Model
         return [
             'theme' => LcarsTheme::class,
             'is_active' => 'boolean',
+            'is_visible' => 'boolean',
         ];
     }
 }

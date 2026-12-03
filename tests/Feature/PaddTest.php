@@ -78,6 +78,75 @@ test('the PADD is on standby without an active handout', function () {
         ->assertDontSee($handout->title);
 });
 
+test('a single listed handout is shown directly in the briefing', function () {
+    $handout = Handout::factory()->create(['title' => 'Listed title', 'is_visible' => true]);
+    Handout::factory()->for($handout->user)->create(['title' => 'Unlisted title']);
+
+    $this->get(route('padd.show', $handout->user->padd_token))
+        ->assertOk()
+        ->assertSee('<h1>Listed title</h1>', false)
+        ->assertDontSee('<div class="buttons">', false)
+        ->assertDontSee('Unlisted title');
+});
+
+test('several listed handouts are shown as buttons in the briefing', function () {
+    $user = User::factory()->create();
+    $first = Handout::factory()->for($user)->create(['title' => 'First <log>', 'is_visible' => true]);
+    $second = Handout::factory()->for($user)->create(['title' => 'Second log', 'is_visible' => true]);
+    Handout::factory()->for($user)->create(['title' => 'Unlisted log']);
+    Handout::factory()->create(['title' => 'Foreign log', 'is_visible' => true]);
+    $url = fn (Handout $handout): string => route('padd.handout', ['user' => $user->padd_token, 'handout' => $handout], absolute: false);
+
+    $this->get(route('padd.show', $user->padd_token))
+        ->assertOk()
+        ->assertSeeInOrder([
+            '<div class="buttons">',
+            "<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url($first)}&quot;)\">First &lt;log&gt;</button>",
+            "<button onclick=\"playSoundAndRedirect('audio2', &quot;{$url($second)}&quot;)\">Second log</button>",
+        ], false)
+        ->assertDontSee('Unlisted log')
+        ->assertDontSee('Foreign log');
+});
+
+test('the active handout replaces the list in the briefing', function () {
+    $user = User::factory()->create();
+    Handout::factory()->for($user)->count(2)->create(['is_visible' => true]);
+    Handout::factory()->for($user)->create(['title' => 'Active title', 'is_active' => true]);
+
+    $this->get(route('padd.show', $user->padd_token))
+        ->assertOk()
+        ->assertSee('<h1>Active title</h1>', false)
+        ->assertDontSee('<div class="buttons">', false);
+});
+
+test('listed and active handouts can be opened in their design', function () {
+    File::put($this->publicPath.'/LCARS/voyager.html', '<html><head><title>x</title></head><body>Design voyager<main></main></body></html>');
+    $listed = Handout::factory()->create(['title' => 'Listed title', 'theme' => LcarsTheme::Voyager, 'is_visible' => true]);
+    $active = Handout::factory()->for($listed->user)->create(['title' => 'Active title', 'is_active' => true]);
+
+    $this->get(route('padd.handout', ['user' => $listed->user->padd_token, 'handout' => $listed]))
+        ->assertOk()
+        ->assertSee('Design voyager')
+        ->assertSee('<h1>Listed title</h1>', false);
+
+    $this->get(route('padd.handout', ['user' => $active->user->padd_token, 'handout' => $active]))
+        ->assertOk()
+        ->assertSee('<h1>Active title</h1>', false);
+});
+
+test('unlisted and foreign handouts are not found on the PADD', function () {
+    $unlisted = Handout::factory()->create();
+    $listed = Handout::factory()->create(['is_visible' => true]);
+    $listed->image_path = 'handouts/image.png';
+    $listed->save();
+    $other = User::factory()->create();
+
+    $this->get(route('padd.handout', ['user' => $unlisted->user->padd_token, 'handout' => $unlisted]))->assertNotFound();
+    $this->get(route('padd.handout.image', ['user' => $unlisted->user->padd_token, 'handout' => $unlisted]))->assertNotFound();
+    $this->get(route('padd.handout', ['user' => $other->padd_token, 'handout' => $listed]))->assertNotFound();
+    $this->get(route('padd.handout.image', ['user' => $other->padd_token, 'handout' => $listed]))->assertNotFound();
+});
+
 test('unknown tokens are not found', function (string $routeName) {
     $user = User::factory()->create();
 
@@ -98,6 +167,7 @@ test('a hint is shown when the template cannot be used', function (?string $temp
 ]);
 
 test('the version changes whenever the displayed content changes', function () {
+    File::put($this->publicPath.'/LCARS/voyager.html', '<html><head><title>x</title></head><body><main></main></body></html>');
     $handout = Handout::factory()->create();
     $other = Handout::factory()->for($handout->user)->create();
     $version = fn (): string => $this->get(route('padd.version', $handout->user->padd_token))
@@ -116,11 +186,18 @@ test('the version changes whenever the displayed content changes', function () {
     $versions[] = $version();
     $other->activate();
     $versions[] = $version();
+    $handout->is_visible = true;
+    $handout->save();
+    expect($version())->toBe($versions[5]);
+    $other->deactivate();
+    $versions[] = $version();
+    $handout->update(['title' => 'New title']);
+    $versions[] = $version();
 
-    expect(array_unique($versions))->toHaveCount(6)
-        ->and($version())->toBe($versions[5]);
+    expect(array_unique($versions))->toHaveCount(8)
+        ->and($version())->toBe($versions[7]);
 
-    $this->get(route('padd.show', $handout->user->padd_token))->assertSee($versions[5]);
+    $this->get(route('padd.show', $handout->user->padd_token))->assertSee($versions[7]);
 });
 
 test('the dashboard links to the PADD without exposing the token in the user data', function () {
@@ -169,7 +246,7 @@ test('the image is placed at its tag', function () {
     $handout = Handout::factory()->create(['title' => 'A "quoted" title', 'body' => "Before\n[image]\nAfter", 'is_active' => true]);
     $handout->image_path = 'handouts/image.png';
     $handout->save();
-    $url = route('padd.image', ['user' => $handout->user->padd_token, 'v' => $handout->imageVersion()], absolute: false);
+    $url = route('padd.handout.image', ['user' => $handout->user->padd_token, 'handout' => $handout, 'v' => $handout->imageVersion()], absolute: false);
 
     $this->get(route('padd.show', $handout->user->padd_token))
         ->assertOk()

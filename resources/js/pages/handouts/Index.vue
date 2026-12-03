@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Form, Head, Link, router } from '@inertiajs/vue3';
+import { Cast, Pencil, Plus, Trash2 } from '@lucide/vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,11 +14,16 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import { create, destroy, edit, index } from '@/routes/handouts';
 import {
     destroy as deactivate,
     update as activate,
 } from '@/routes/handouts/activation';
+import {
+    destroy as removeFromPadd,
+    update as listOnPadd,
+} from '@/routes/handouts/visibility';
 import type { Handout } from '@/types';
 
 defineOptions({
@@ -33,8 +38,15 @@ defineOptions({
 });
 
 defineProps<{
-    handouts: Pick<Handout, 'id' | 'title' | 'is_active'>[];
+    handouts: Pick<Handout, 'id' | 'title' | 'is_active' | 'is_visible'>[];
 }>();
+
+const setVisibility = (handout: Pick<Handout, 'id'>, isVisible: boolean) => {
+    router.visit(
+        isVisible ? listOnPadd(handout.id) : removeFromPadd(handout.id),
+        { preserveScroll: true },
+    );
+};
 </script>
 
 <template>
@@ -68,7 +80,17 @@ defineProps<{
                 </Link>
 
                 <div class="flex shrink-0 items-center gap-1">
-                    <Badge v-if="handout.is_active">On PADD</Badge>
+                    <Badge v-if="handout.is_active">Active</Badge>
+                    <Switch
+                        class="mx-2"
+                        :model-value="handout.is_visible"
+                        title="List on the PADD"
+                        :aria-label="`List ${handout.title} on the PADD`"
+                        @update:model-value="
+                            (isVisible: boolean) =>
+                                setVisibility(handout, isVisible)
+                        "
+                    />
                     <Form
                         v-bind="
                             handout.is_active
@@ -80,22 +102,18 @@ defineProps<{
                     >
                         <Button
                             type="submit"
-                            variant="ghost"
+                            :variant="handout.is_active ? 'default' : 'ghost'"
                             size="icon"
                             :disabled="processing"
+                            :aria-pressed="handout.is_active"
                             :title="
                                 handout.is_active
-                                    ? 'Hide from PADD'
-                                    : 'Show on PADD'
+                                    ? 'Stop showing on the PADD'
+                                    : 'Show actively on the PADD'
                             "
-                            :aria-label="
-                                handout.is_active
-                                    ? `Hide ${handout.title} from PADD`
-                                    : `Show ${handout.title} on PADD`
-                            "
+                            :aria-label="`Show ${handout.title} actively on the PADD`"
                         >
-                            <EyeOff v-if="handout.is_active" />
-                            <Eye v-else />
+                            <Cast />
                         </Button>
                     </Form>
                     <Button variant="ghost" size="icon" as-child>

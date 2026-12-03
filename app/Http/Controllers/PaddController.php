@@ -9,6 +9,7 @@ use App\Models\Starship;
 use App\Models\User;
 use App\Services\HandoutFormatter;
 use App\Services\LcarsRenderer;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -24,16 +25,37 @@ class PaddController extends Controller
     public function __construct(private LcarsRenderer $renderer) {}
 
     /**
-     * Show the user's active handout in the LCARS design.
+     * Show the briefing: the active handout, otherwise the only listed handout
+     * or a button for each listed handout.
      */
     public function show(User $user, HandoutFormatter $formatter): Response
     {
-        $handout = $user->activeHandout();
+        $handouts = $this->briefingHandouts($user);
 
-        return $this->page($user, $handout->title ?? 'PADD', view('padd.content', [
-            'handout' => $handout,
-            'body' => $formatter->toHtml($handout->body ?? '', $this->imageHtml($user, $handout)),
+        if ($handouts->count() === 1) {
+            return $this->handoutPage($user, $handouts->sole(), $formatter);
+        }
+
+        if ($handouts->isEmpty()) {
+            return $this->page($user, 'PADD', view('padd.content', ['handout' => null, 'body' => ''])->render());
+        }
+
+        return $this->page($user, 'Briefing', view('padd.handouts', [
+            'handouts' => $handouts->map(fn (Handout $handout): array => [
+                'title' => $handout->title,
+                'url' => route('padd.handout', ['user' => $user->padd_token, 'handout' => $handout], absolute: false),
+            ]),
         ])->render());
+    }
+
+    /**
+     * Show a listed or the active handout of the user.
+     */
+    public function handout(User $user, Handout $handout, HandoutFormatter $formatter): Response
+    {
+        abort_unless($handout->is_visible || $handout->is_active, 404);
+
+        return $this->handoutPage($user, $handout, $formatter);
     }
 
     /**
@@ -81,6 +103,16 @@ class PaddController extends Controller
     }
 
     /**
+     * Show the image of a listed or the active handout of the user.
+     */
+    public function handoutImage(User $user, Handout $handout): StreamedResponse
+    {
+        abort_unless($handout->is_visible || $handout->is_active, 404);
+
+        return $handout->imageResponse(self::HEADERS);
+    }
+
+    /**
      * Get the version of the displayed content, so that the PADD notices changes.
      */
     public function version(User $user): JsonResponse
@@ -92,16 +124,16 @@ class PaddController extends Controller
     }
 
     /**
-     * Render a page of the PADD in the design of the active handout. When the
-     * active handout changes, every page switches to the briefing.
+     * Render a page of the PADD in the given design or that of the active handout.
+     * When the briefing changes, every page switches to it.
      */
-    private function page(User $user, string $title, string $content): Response
+    private function page(User $user, string $title, string $content, ?LcarsTheme $theme = null): Response
     {
         $briefingUrl = route('padd.show', $user->padd_token, absolute: false);
 
         try {
             $html = $this->renderer->render(
-                $this->themeOf($user),
+                $theme ?? $this->themeOf($user),
                 $title,
                 $content,
                 view('padd.poll', [
@@ -132,26 +164,56 @@ class PaddController extends Controller
     }
 
     /**
+     * Render a handout in its design.
+     */
+    private function handoutPage(User $user, Handout $handout, HandoutFormatter $formatter): Response
+    {
+        return $this->page($user, $handout->title, view('padd.content', [
+            'handout' => $handout,
+            'body' => $formatter->toHtml($handout->body, $this->imageHtml($user, $handout)),
+        ])->render(), $handout->theme);
+    }
+
+    /**
+     * Get the handouts of the briefing: the active one, otherwise the listed ones.
+     *
+     * @return Collection<int, Handout>
+     */
+    private function briefingHandouts(User $user): Collection
+    {
+        $handout = $user->activeHandout();
+
+        if ($handout !== null) {
+            return new Collection([$handout]);
+        }
+
+        return $user->handouts()->where('is_visible', true)->oldest('id')->get();
+    }
+
+    /**
      * Get the image element of the handout as safe HTML.
      */
-    private function imageHtml(User $user, ?Handout $handout): ?string
+    private function imageHtml(User $user, Handout $handout): ?string
     {
-        if ($handout?->image_path === null) {
+        if ($handout->image_path === null) {
             return null;
         }
 
-        $url = route('padd.image', ['user' => $user->padd_token, 'v' => $handout->imageVersion()], absolute: false);
+        $url = route('padd.handout.image', ['user' => $user->padd_token, 'handout' => $handout, 'v' => $handout->imageVersion()], absolute: false);
 
         return view('padd.image', ['url' => $url, 'title' => $handout->title])->render();
     }
 
     /**
-     * Calculate a hash that changes whenever the active handout or the design changes.
+     * Calculate a hash that changes whenever the briefing or the design changes.
      */
     private function versionOf(User $user): string
     {
-        $handout = $user->activeHandout();
-
-        return hash('sha256', serialize([$this->themeOf($user)->value, $handout?->id, $handout?->title, $handout?->body, $handout?->image_path]));
+        return hash('sha256', serialize([
+            $this->themeOf($user)->value,
+            $this->briefingHandouts($user)
+                ->map(fn (Handout $handout): array => [$handout->id, $handout->is_active, $handout->title, $handout->body, $handout->theme->value, $handout->image_path])
+                ->all(),
+        ]));
     }
 }

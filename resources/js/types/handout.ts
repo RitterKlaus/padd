@@ -4,6 +4,7 @@ export type Handout = {
     body: string;
     theme: string;
     is_active: boolean;
+    is_visible: boolean;
 };
 
 export type ThemeOption = {

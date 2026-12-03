@@ -20,8 +20,8 @@ test('users only see their own handouts with the newest last', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('handouts/Index')
             ->where('handouts', [
-                ['id' => $first->id, 'title' => 'Edited later', 'is_active' => false],
-                ['id' => $second->id, 'title' => $second->title, 'is_active' => false],
+                ['id' => $first->id, 'title' => 'Edited later', 'is_active' => false, 'is_visible' => false],
+                ['id' => $second->id, 'title' => $second->title, 'is_active' => false, 'is_visible' => false],
             ]));
 });
 
