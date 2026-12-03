@@ -49,6 +49,7 @@ test('guests see the active handout in the template', function () {
         ->assertSee('href="/LCARS/assets/classic.css"', false)
         ->assertSee('src="/LCARS/assets/lcars.js"', false)
         ->assertSee('LCARS Inspired Website Template')
+        ->assertSee('<link rel="manifest" href="/site.webmanifest?v=1" />', false)
         ->assertDontSee('replace this text')
         ->assertDontSee('Hello')
         ->assertDontSee('Hidden title')

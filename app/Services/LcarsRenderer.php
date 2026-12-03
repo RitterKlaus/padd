@@ -39,7 +39,7 @@ class LcarsRenderer
         );
         $html = (string) preg_replace('~Content &copy;[^<]*(<br\s*/?>)?~i', '', $html);
 
-        $html = $this->replace('~<title>.*?</title>~is', '<meta charset="utf-8"><title>'.e($title).'</title>'.$this->styles($theme), $html, $fileName);
+        $html = $this->replace('~<title>.*?</title>~is', '<meta charset="utf-8"><title>'.e($title).'</title>'.view('partials.favicons')->render().$this->styles($theme), $html, $fileName);
         $html = $this->replace('~</body>~i', $script.'</body>', $html, $fileName);
 
         foreach ($navigation as $buttonClass => $button) {
