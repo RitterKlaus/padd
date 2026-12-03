@@ -18,6 +18,7 @@ class DashboardController extends Controller
 
         return Inertia::render('Dashboard', [
             'handoutCount' => $request->user()->handouts()->count(),
+            'starshipCount' => $request->user()->starships()->count(),
             'paddUrl' => $paddUrl,
             'paddQrCode' => $qrCodeGenerator->dataUri($paddUrl),
         ]);

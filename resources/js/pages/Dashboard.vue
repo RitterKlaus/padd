@@ -21,6 +21,7 @@ defineOptions({
 
 defineProps<{
     handoutCount: number;
+    starshipCount: number;
     paddUrl: string;
     paddQrCode: string;
 }>();
@@ -32,14 +33,25 @@ const { copy, copied } = useClipboard({ legacy: true });
     <Head title="Dashboard" />
 
     <div class="flex flex-col items-start gap-4 p-4">
-        <Card class="w-full max-w-xs">
-            <CardHeader>
-                <CardTitle>Handouts</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p class="text-3xl font-semibold">{{ handoutCount }}</p>
-            </CardContent>
-        </Card>
+        <div class="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Handouts</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p class="text-3xl font-semibold">{{ handoutCount }}</p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Starships</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p class="text-3xl font-semibold">{{ starshipCount }}</p>
+                </CardContent>
+            </Card>
+        </div>
 
         <Button size="lg" as-child>
             <a :href="paddUrl" target="_blank" rel="noopener noreferrer">
